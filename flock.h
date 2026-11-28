@@ -1307,6 +1307,82 @@ public:
 //            total_density_score_ += score;
 //        }
     
+    
+    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+    // TODO 20261128 allow a bit lower density, more cleanup.
+    
+//        void recordPerStepDensityScore()
+//        {
+//            double max_flock_radius = 0;
+//            for (auto b : boids())
+//            {
+//                // distance from boid to flock's centroidOfCentroids().
+//                double bcd = (b->position() - centroidOfCentroids()).length();
+//                if (max_flock_radius < bcd) { max_flock_radius = bcd; }
+//            }
+//            shape::Sphere flock_sphere(centroidOfCentroids(), max_flock_radius);
+//            double flock_volume = flock_sphere.volume();
+//            double density = boids().size() / flock_volume; //boids per m³
+//            double cubic_meter_per_boid = 1 / density;
+//            std::vector<double> densities = {0, 0.0020, 0.0030, 0.0055, 0.0065};
+//            std::vector<double> scores    = {0, 0,      1,      1,      0};
+//
+//    //        debugPrint(density)
+//
+//            if (EF::predator_mode)
+//            {
+//                // QQQ oh, fewer boids, so the densities are much lower
+//    //            double target_density = 0.0040;
+//    //            double target_density = 0.0400;
+//    //            double target_density = 0.0004;
+//    //            double target_density = 0.0040;
+//                double target_density = 0.0020;
+//                densities =
+//                {
+//                    0,
+//                    target_density * 0.6,
+//                    target_density * 0.8,
+//                    target_density * 1.2,
+//                    target_density * 1.4
+//                };
+//            }
+//    //        debugPrint(util::vec_to_string(densities))
+//
+//            double score = parameterToWeightWithRamps(density, densities, scores);
+//
+//    //        if ((clock().frameCounter() % 100) == 99)
+//            if (clock().frameCounter() == 499)
+//            {
+//                std::cout << "    " << clock().frameCounter();
+//                std::cout << ": flock density = " << density;
+//                std::cout << "  m³ per boid = " << cubic_meter_per_boid;
+//                std::cout << "  score = " << score;
+//                std::cout << std::endl;
+//            }
+//
+//    //        total_density_score_ += score;
+//
+//            total_density_score_ += (EF::predator_mode ?
+//    //                                 util::remap_interval(score, 0, 1, 0.8, 1) :
+//    //                                 util::remap_interval(score, 0, 1, 0.6, 1) :
+//
+//    //                                 util::remap_interval(score, 0, 1, 0.8, 1) :
+//                                     //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~
+//                                     // TODO 20261127 WIP on "isolated boid" for predator_mode
+//
+//    //                                 util::remap_interval(score, 0, 1, 0.7, 1) :
+//                                     util::remap_interval(score, 0, 1, 0.5, 1) :
+//                                     //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~
+//
+//                                     score);
+//
+//
+//    //        debugPrint(score)
+//    //        debugPrint(total_density_score_)
+//
+//        }
+
+    
     void recordPerStepDensityScore()
     {
         double max_flock_radius = 0;
@@ -1323,16 +1399,10 @@ public:
         std::vector<double> densities = {0, 0.0020, 0.0030, 0.0055, 0.0065};
         std::vector<double> scores    = {0, 0,      1,      1,      0};
 
-//        debugPrint(density)
-
         if (EF::predator_mode)
         {
-            // QQQ oh, fewer boids, so the densities are much lower
-//            double target_density = 0.0040;
-//            double target_density = 0.0400;
-//            double target_density = 0.0004;
-//            double target_density = 0.0040;
-            double target_density = 0.0020;
+//            double target_density = 0.0020;
+            double target_density = 0.0010;
             densities =
             {
                 0,
@@ -1342,11 +1412,10 @@ public:
                 target_density * 1.4
             };
         }
-//        debugPrint(util::vec_to_string(densities))
 
         double score = parameterToWeightWithRamps(density, densities, scores);
         
-//        if ((clock().frameCounter() % 100) == 99)
+        // if ((clock().frameCounter() % 100) == 99)
         if (clock().frameCounter() == 499)
         {
             std::cout << "    " << clock().frameCounter();
@@ -1356,24 +1425,25 @@ public:
             std::cout << std::endl;
         }
 
-//        total_density_score_ += score;
+        // Score "strength" for predator_mode
+//        double s = 0.3;
+        double s = 0.5;
 
         total_density_score_ += (EF::predator_mode ?
-//                                 util::remap_interval(score, 0, 1, 0.8, 1) :
-//                                 util::remap_interval(score, 0, 1, 0.6, 1) :
                                  
-//                                 util::remap_interval(score, 0, 1, 0.8, 1) :
-                                 util::remap_interval(score, 0, 1, 0.7, 1) :
+                                 //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~
+                                 // TODO 20261127 WIP on "isolated boid" for predator_mode
+
+//                                 util::remap_interval(score, 0, 1, 0.7, 1) :
+//                                 util::remap_interval(score, 0, 1, 0.5, 1) :
+                                 util::remap_interval(score, 0, 1, 1 - s, 1) :
+                                 //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~
 
                                  score);
-
-        
-//        debugPrint(score)
-//        debugPrint(total_density_score_)
-
     }
-
     
+    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+
     //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

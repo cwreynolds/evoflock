@@ -30,15 +30,17 @@
 // Also define a handful of global EvoFlock state variables.
 namespace EvoFlock
 {
+
+// No evo. Replay previous results in visualizePreviouslyLoggedFlockParameters.
+//inline static bool visualize_previous_results_mode = false;
+inline static bool visualize_previous_results_mode = true;
+
+
 // Accessors for global RS (RandomSequence) for all of EvoFlock
 inline static RandomSequence rs_default_;
 inline static RandomSequence* rs_ = &rs_default_;
 inline void setRS(RandomSequence& rs) { rs_ = &rs; }
 inline RandomSequence& RS(){ return *rs_; }
-
-// No evo. Replay previous results in visualizePreviouslyLoggedFlockParameters.
-inline static bool visualize_previous_results_mode = false;
-//inline static bool visualize_previous_results_mode = true;
 
 // Global switch to enable/disable multithreading.
 inline static bool enable_multithreading = true;
@@ -1383,14 +1385,40 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         // TODO 20261126_ga_pred_density_and_align with bigger flock
         
-        // Saved best FP values from run 20261126_ga_pred_density_and_align
-        // (not bad, good cohesion, non-boring, stays near origin)
-        FlockParameters fp({94.6231, 87.0968, 48.6104, 85.3298, 30.1673,
-                            93.0652, 8.31636, 2.84543, 78.2942, 60.7959,
-                            -0.141169, -0.969641, 0.664529, 55.2696,
-                            0.533494, 4.03134, 1.10311, 96.4217, 0.703451,
-                            0.9619, 0.777942, 22.7816, 0.912327, 0.199185,
-                            43.1046, 7.52689, 3.62254, 0.462131, 0.553217});
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+        // TODO 20261127 WIP on "isolated boid" for predator_mode
+
+//        // Saved best FP values from run 20261126_ga_pred_density_and_align
+//        // (not bad, good cohesion, non-boring, stays near origin)
+//        FlockParameters fp({94.6231, 87.0968, 48.6104, 85.3298, 30.1673,
+//                            93.0652, 8.31636, 2.84543, 78.2942, 60.7959,
+//                            -0.141169, -0.969641, 0.664529, 55.2696,
+//                            0.533494, 4.03134, 1.10311, 96.4217, 0.703451,
+//                            0.9619, 0.777942, 22.7816, 0.912327, 0.199185,
+//                            43.1046, 7.52689, 3.62254, 0.462131, 0.553217});
+  
+        // TEMP!!!
+        
+        
+//        // Saved best FP values from run 20261127
+//        // ()
+//        FlockParameters fp({96.3449, 80.5059, 38.7877, 87.3538, 27.1603, 20.1756, 5.30158, 3.26301, 9.09824, 12.1702, -0.469065, -0.996627, -0.771276, 19.987, 7.51549, 37.552, 1.94945, 55.3974, 0.291221, 0.209345, 0.838284, 27.9485, -0.570666, 0.458268, 17.8913, 69.8141, 7.05592, 0.707421, 0.140035});
+
+//        // Saved best FP values from run 20261127b
+//        // ()
+//        FlockParameters fp({63.1403, 88.6616, 58.699, 58.9453, 55.3771, 53.1627, 33.779, 4.1538, 71.8399, 7.73041, -0.258313, -0.842923, 0.474787, 14.0291, 5.03607, 42.7867, 1.36319, 21.163, 0.749311, 0.0286255, 0.883618, 7.20948, -0.760518, 0.537173, 67.6232, 46.4621, 8.01279, 0.894374, 0.407449});
+
+        // Saved best FP values from run 20261128_ga_pred_less_dense
+        // ()
+        FlockParameters fp({87.5584, 82.18, 71.8478, 62.5767, 55.9779,
+                            76.6664, 60.7985, 3.57639, 21.7189, 37.9602,
+                            -0.0846235, -0.824934, 0.488873, 83.569,
+                            3.31669, 40.6702, 1.49254, 69.2927, 0.337716,
+                            0.781925, 0.877046, 1.11882, -0.847028, 0.556422,
+                            25.7729, 83.4321, 3.33709, 0.103532, 0.854927});
+
+        
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 
         // TODO visualize_previous_results_mode
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

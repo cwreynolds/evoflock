@@ -259,8 +259,12 @@ void runOneFlockEvolution()
         use_separate_objective  = true;
         use_speed_objective     = true;
         use_curvature_objective = false;
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261128 move strength between last two values: 0.3 and 0.5
 //        use_alignment_objective = false;
-        use_alignment_objective = true;
+//        use_alignment_objective = true;
+        use_alignment_objective = false;
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         use_cluster_objective   = false;
         use_centroid_objective  = false;
         use_density_objective   = true;
@@ -1382,9 +1386,6 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
 //        // (stayed near origin but just a disorganized ball)
 //        FlockParameters fp({94.5348, 94.4229, 57.9275, 7.50517, 97.6739, 67.6306, 82.2362, 56.0589, 93.394, 76.127, 0.530668, 0.99582, -0.955751, 64.6943, 5.61532, 13.8964, 1.90613, 50.3162, 0.153449, 0.243184, 0.535052, 40.6648, -0.0318264, 0.938856, 7.94958, 53.5357, 6.97967, 0.0440484, 0.835467});
 
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261126_ga_pred_density_and_align with bigger flock
-        
         //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
         // TODO 20261127 WIP on "isolated boid" for predator_mode
 
@@ -1410,15 +1411,27 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
 
         // Saved best FP values from run 20261128_ga_pred_less_dense
         // ()
-        FlockParameters fp({87.5584, 82.18, 71.8478, 62.5767, 55.9779,
-                            76.6664, 60.7985, 3.57639, 21.7189, 37.9602,
-                            -0.0846235, -0.824934, 0.488873, 83.569,
-                            3.31669, 40.6702, 1.49254, 69.2927, 0.337716,
-                            0.781925, 0.877046, 1.11882, -0.847028, 0.556422,
-                            25.7729, 83.4321, 3.33709, 0.103532, 0.854927});
+        // FlockParameters fp({87.5584, 82.18, 71.8478, 62.5767, 55.9779,
+        //                     76.6664, 60.7985, 3.57639, 21.7189, 37.9602,
+        //                     -0.0846235, -0.824934, 0.488873, 83.569,
+        //                     3.31669, 40.6702, 1.49254, 69.2927, 0.337716,
+        //                     0.781925, 0.877046, 1.11882, -0.847028, 0.556422,
+        //                     25.7729, 83.4321, 3.33709, 0.103532, 0.854927});
 
         
         //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261128_ga_pred_no_align_obj with bigger flock
+
+        // Saved best FP values from run 20261128_ga_pred_no_align_obj
+        // (Pretty good overall, very curvy and energetic)
+        FlockParameters fp({93.8091, 96.8052, 57.5452, 57.8034, 43.2016,
+                            80.0619, 33.3132, 2.61022, 8.86762, 8.58562,
+                            -0.344055, -0.982801, 0.656446, 54.0459, 2.10518,
+                            7.31168, 1.77544, 38.9119, 0.761689, 0.702166,
+                            0.249524, 1.66081, 0.5296, 0.33489, 43.5465,
+                            44.3957, 8.84438, 0.501599, 0.107959});
 
         // TODO visualize_previous_results_mode
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

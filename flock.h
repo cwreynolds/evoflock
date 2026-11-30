@@ -1402,7 +1402,11 @@ public:
         if (EF::predator_mode)
         {
 //            double target_density = 0.0020;
-            double target_density = 0.0010;
+            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            // TODO 20261128 decrease exponent in isolationScore().
+//            double target_density = 0.0010;
+            double target_density = 0.0015;
+            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             densities =
             {
                 0,
@@ -1427,7 +1431,12 @@ public:
 
         // Score "strength" for predator_mode
 //        double s = 0.3;
-        double s = 0.5;
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261128 move strength between last two values: 0.3 and 0.5
+//        double s = 0.5;
+//        double s = 0.4;
+        double s = 0.3;
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
         total_density_score_ += (EF::predator_mode ?
                                  
@@ -1872,7 +1881,11 @@ public:
 
     void recordIsolationScorePerStep()
     {
-        double isolation_threshold = 10;  // QQQ raw inline constant !!!
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261128 decrease isolation_threshold from 10 to 5.
+//        double isolation_threshold = 10;  // QQQ raw inline constant !!!
+        double isolation_threshold = 5;  // QQQ raw inline constant !!!
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         for (auto boid : boids())
         {
             Vec3 nnp = boid->nearestNeighbor().position();
@@ -1894,7 +1907,16 @@ public:
     {
         double fraction_bad = total_isolated_score_ / boidStepPerSim();
         double fraction_good = 1 - fraction_bad;
-        return std::pow(fraction_good, 10);
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261128 decrease exponent in isolationScore().
+        
+//        return std::pow(fraction_good, 10);
+
+//        double exponent = 10;
+        double exponent = 5;
+        return std::pow(fraction_good, exponent);
+
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     }
 
     //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~

@@ -73,6 +73,11 @@ inline VecOfStrings mof_names()
     if (EF::use_isolation_objective) { strings.push_back("isolation"); }
     //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
     
+    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
+    // TODO 20261130 WIP on new "local_centroid" for predator_mode.
+    if (EF::use_local_centroid_objective) { strings.push_back("centroid"); }
+    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
+
     return strings;
 }
 
@@ -100,6 +105,11 @@ inline MOF multiObjectiveFitnessOfFlock(const Flock& flock)
     // TODO 20261127 WIP on "isolated boid" for predator_mode
     if (EF::use_isolation_objective) { a(flock.isolationScore()); }
     //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+
+    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
+    // TODO 20261130 WIP on new "local_centroid" for predator_mode.
+    if (EF::use_local_centroid_objective) { a(flock.localCentroidScore()); }
+    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
     return MOF(o, mof_names());
 }

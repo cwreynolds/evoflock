@@ -1928,15 +1928,41 @@ public:
     
     //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
     // TODO 20261130 WIP on new "local_centroid" for predator_mode.
+    
+    //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+    // TODO 20261201 more WIP on "local_centroid" for predator_mode.
+
+//    void recordLocalCentroidScorePerStep()
+//    {
+//        std::cout << "recordLocalCentroidScorePerStep()" << std::endl;
+//    }
+  
+    // Sum up weighted scores for every boid-step.
+    double sum_of_local_centroid_score_ = 0;
+
+    
     void recordLocalCentroidScorePerStep()
     {
-        std::cout << "recordLocalCentroidScorePerStep()" << std::endl;
+        // Update the per-boid estimated centroid.
+        for (auto b : boids()) {b->updateEstimatedCentroid();}
+
+        Vec3 sum_of_boid_positions;
+        for (auto b : boids()) { sum_of_boid_positions += b->position(); }
+        centroid_of_centroids_ = sum_of_boid_positions / boids().size();
+        
+        for (auto b : boids())
+        {
+            sum_of_local_centroid_score_ += perBoidCentroidDistanceScore(b);
+        }
     }
 
     double localCentroidScore() const
     {
-        return 0;
+        return sum_of_local_centroid_score_ / boidStepPerSim();
     }
+    
+    //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+
     //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
         

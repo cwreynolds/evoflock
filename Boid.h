@@ -470,48 +470,22 @@ public:
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         // TODO 20260414 wip on behavior for EF::use_centroid_objective
         // very ad hoc prototype
+        //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+        // TODO 20261201 more WIP on "local_centroid" for predator_mode.
+
         if (EF::use_centroid_objective)
         {
             combined_steering += steerTowardCentroid_v3();
-            
-            //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-            // TODO 20261008 try turning off manifold for per_boid_centroid_mode
-            
-//            combined_steering += (steerTowardManifold() *
-//                                  (100 * fp().weightRelManifold()));
-
-            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-            // TODO 20261109 try bringing back manifold
-
-//            if (not EF::per_boid_centroid_mode)
-//            {
-//                combined_steering += (steerTowardManifold() *
-//                                      (100 * fp().weightRelManifold()));
-//
-//            }
-
-            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            // TODO 20261110 when I tried this last night it paradoxically got
-            //               centroidManifoldScore()=0.649776
-            //               with weightRelManifold()=0.056
-            //               trying to force it to use steerTowardManifold()
-            
-//            combined_steering += (steerTowardManifold() *
-//                                  (100 * fp().weightRelManifold()));
-
-//            combined_steering += steerTowardManifold() * 50; // INLINE CONST!!!!!!
-
-            // TODO 20261110 now use new evolvable param
-            
             Vec3 stm = steerTowardManifold() * fp().murmManifoldStrength();
             combined_steering += stm;
-
-            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-
-            //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
         }
+
+        if (EF::use_local_centroid_objective)
+        {
+            combined_steering += steerTowardCentroid_v3();
+        }
+        //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         saveAnnotation(s, a, c, ap, as, combined_steering);
         return combined_steering;

@@ -32,8 +32,8 @@ namespace EvoFlock
 {
 
 // No evo. Replay previous results in visualizePreviouslyLoggedFlockParameters.
-//inline static bool visualize_previous_results_mode = false;
-inline static bool visualize_previous_results_mode = true;
+inline static bool visualize_previous_results_mode = false;
+//inline static bool visualize_previous_results_mode = true;
 
 
 // Accessors for global RS (RandomSequence) for all of EvoFlock
@@ -1440,7 +1440,7 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
         // TODO 20261128_ga_pred_no_align_obj with bigger flock
 
         // Saved best FP values from run 20261128_ga_pred_no_align_obj
-        // (Pretty good overall, very curvy and energetic)
+        // (Pretty good overall, curvy and energetic, one dense swirling glob)
         FlockParameters fp({93.8091, 96.8052, 57.5452, 57.8034, 43.2016,
                             80.0619, 33.3132, 2.61022, 8.86762, 8.58562,
                             -0.344055, -0.982801, 0.656446, 54.0459, 2.10518,

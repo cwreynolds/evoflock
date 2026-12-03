@@ -422,26 +422,6 @@ public:
     // GA/GP versions, respectively for parameter evolution and model evolution.
     Vec3 steerToFlock()
     {
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261006 temp annotation for per_boid_centroid_mode.
-        
-//        debugPrint(centroid())
-//        debugPrint(isSelected())
-//        debugPrint(EF::murmuration_mode)
-//        debugPrint(EF::per_boid_centroid_mode)
-
-        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-        // TODO 20261115 add FP::murmCentroidBlend()
-
-//            if (isSelected() and EF::murmuration_mode and EF::per_boid_centroid_mode)
-//            {
-//    //            debugPrint(centroid())
-//                annotationLineToPoint(centroid(), Color::black(), 0.05);
-//            }
-        
-        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         if (EF::usingGA())
         {
             return steerToFlockForGA();
@@ -692,121 +672,15 @@ public:
     // Current average position of all boids in flock.
     Vec3 centroid() const { return centroid_; }
 
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    // TODO 20261005 remove unused Boid::centroidVelocity()
-    
-//    // Centroid's velocity based on difference since previous simulation step.
-//    Vec3 centroidVelocity() const { return centroid_velocity_; }
-    
-//    void setCentroids(Vec3 centroid, Vec3 centroid_velocity)
-//    {
-//        centroid_ = centroid;
-//        centroid_velocity_ = centroid_velocity;
-//    }
-
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    // TODO 20261007 temp debugging for per_boid_centroid_mode.
-
     void setCentroid(Vec3 centroid) { centroid_ = centroid; }
 
-//    void setCentroid(Vec3 centroid)
-//    {
-//        centroid_ = centroid;
-//        
-//        if (isSelected())
-//        {
-//            std::cout << "setCentroid(" << centroid_ << ")" << std::endl;
-//        }
-//    }
-
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-
-    
     // Low pass filter for this boid's centroid for murmurations.
     util::Blender<Vec3> centroid_memory_;
-    
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-    // TODO 20261009 experimental adjustment for per_boid_centroid_mode
-    
-//        void updateEstimatedCentroid()
-//        {
-//            Vec3 nearest;
-//            double nearest_distance = std::numeric_limits<double>::infinity();
-//            size_t samples = 3;
-//    //        std::vector<size_t> excludes;
-//            for (size_t i = 0; i < samples; i++)
-//            {
-//                int sample_index = EF::RS().randomN(flock_boids().size());
-//                Boid& sample_boid = *(flock_boids().at(sample_index));
-//                Vec3 sb_pos = sample_boid.position();
-//                double distance = (position() - sb_pos).length();
-//    //            if (nearest_distance > distance) { nearest_distance = distance; }
-//                if (nearest_distance > distance)
-//                {
-//                    nearest_distance = distance;
-//                    nearest = sb_pos;
-//                }
-//            }
-//
-//    //        double smoothness = 0.8;
-//    //        double smoothness = 0.9;
-//            double smoothness = 0.95;
-//            setCentroid(centroid_memory_.blend(nearest, smoothness));
-//
-//            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//            // TODO 20261007 temp debugging for per_boid_centroid_mode.
-//
-//    //        if (isSelected())
-//    //        {
-//    //            std::cout << "updateEstimatedCentroid ";
-//    //            debugPrint(nearest);
-//    //        }
-//
-//            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//        }
-
-    //~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~
-    // TODO 20261112 add evolvable params for Boid::updateEstimatedCentroid()
-
-//        void updateEstimatedCentroid()
-//        {
-//            Vec3 nearest;
-//            double nearest_distance = std::numeric_limits<double>::infinity();
-//    //        size_t samples = 3;
-//    //        size_t samples = 5;
-//
-//            //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-//            // TODO 20261107 updateEstimatedCentroid() less focus on nearby neighbors
-//
-//    //        size_t samples = 4;
-//    //        size_t samples = 2;
-//    //        size_t samples = 3;
-//            size_t samples = 2;
-//
-//            //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-//
-//            for (size_t i = 0; i < samples; i++)
-//            {
-//                int sample_index = EF::RS().randomN(flock_boids().size());
-//                Boid& sample_boid = *(flock_boids().at(sample_index));
-//                Vec3 sb_pos = sample_boid.position();
-//                double distance = (position() - sb_pos).length();
-//                if (nearest_distance > distance)
-//                {
-//                    nearest_distance = distance;
-//                    nearest = sb_pos;
-//                }
-//            }
-//            double smoothness = 0.95;
-//            setCentroid(centroid_memory_.blend(nearest, smoothness));
-//        }
 
     void updateEstimatedCentroid()
     {
         Vec3 nearest;
         double nearest_distance = std::numeric_limits<double>::infinity();
-//        size_t samples = 2;
-//        size_t samples = fp().murmCentroidSamples();
         size_t samples = std::round(fp().murmCentroidSamples());
         for (size_t i = 0; i < samples; i++)
         {
@@ -820,16 +694,14 @@ public:
                 nearest = sb_pos;
             }
         }
-//        double smoothness = 0.95;
         double smoothness = fp().murmCentroidSmooth();
         setCentroid(centroid_memory_.blend(nearest, smoothness));
+        
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261202 add for sanity check.
+//        if (isSelected()){annotationLineToPoint(centroid(), Color::red(), 0.5);}
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     }
-
-    //~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~
-
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     double centroid_max_distance_ = 0;
     
@@ -855,53 +727,6 @@ public:
         return centroid_steer;
     }
 
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~  ~~
-    // TODO 20261106 make const params in steerTowardCentroid_v3 evolvable.
-    
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-    // TODO 20261115 add FP::murmCentroidBlend()
-
-//        // Steering force for global cohesion to centroid, for EF::murmuration_mode.
-//        Vec3 steerTowardCentroid_v3() const
-//        {
-//            Vec3 centroid_steer;
-//            if (EF::use_centroid_objective)
-//            {
-//                Vec3 to_center = centroid() - position();
-//                auto [unit_to_center, distance] = to_center.normalize_and_length();
-//
-//                // Abstract normalized measure of how far from murmuration centroid.
-//    //            double max = centroidMaxDistance();
-//                double max = fp().murmMaxDistance();
-//
-//                double min = max * fp().murmMinDistFrac();
-//
-//                // When heading AWAY from centroid, or too far away.
-//    //            bool heading_away = unit_to_center.dot(forward()) < 0.92; //cos(22°)
-//                bool heading_away = (unit_to_center.dot(forward()) <
-//                                     fp().murmHeadingAway());
-//
-//
-//                if (heading_away or (distance > max))
-//                {
-//                    // 0 from centroid to 66% of max, then ramping up to 100% at max.
-//    //                double farness = util::remap_interval_clip(distance,
-//    //                                                           max * 0.66, max,
-//    //                                                           0,          1);
-//    //                double farness = util::remap_interval_clip(distance,
-//    //                                                           min, max,
-//    //                                                           0,   1);
-//                    double farness = util::remap_interval_clip(distance,min,max,0,1);
-//
-//                    // Square farness and scale it by evolved strength parameter.
-//    //                double weight = std::pow(farness, 2) * fp().centeringStrength();
-//                    double weight = std::pow(farness, 2) * fp().murmCenterStrength();
-//                    centroid_steer = unit_to_center * weight;
-//                }
-//            }
-//            return centroid_steer;
-//        }
-
     // Steering force for global cohesion to centroid, for EF::murmuration_mode.
     Vec3 steerTowardCentroid_v3() const
     {
@@ -917,8 +742,6 @@ public:
             double min = max * fp().murmMinDistFrac();
             
             // When heading AWAY from centroid, or too far away.
-//            bool heading_away = (unit_to_center.dot(forward()) <
-//                                 fp().murmHeadingAway());
             double toward_centroid_ness = unit_to_center.dot(forward());
             bool heading_away = toward_centroid_ness < fp().murmHeadingAway();
 
@@ -934,10 +757,6 @@ public:
         }
         return centroid_steer;
     }
-
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~  ~~
 
     // get/set for plane approximating local neighbor manifold.
     // Perhaps to be used for a "manifold objective"
@@ -1291,42 +1110,17 @@ public:
         setSpeed(0);
     }
 
-    //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-    // TODO 20260524 fiddling with murmuration centroid score
-    
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-    // TODO 20260712 refactor nearest neighbors cache
-    
-//    // Return const reference to nearest neighbor
-//    const Boid& nearestNeighbor() const
-//    {
-//        return *(cached_nearest_neighbors().at(0));
-//    }
-  
     // Return const reference to nearest neighbor
     const Boid& nearestNeighbor() const
     {
         return *(nearestNeighbors().at(0));
     }
 
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-
-
-//    // Returns distance from this Boid to its nearest neighbor, center to center.
-//    double distanceToNearestNeighbor() const
-//    {
-//        Boid* nearest_neighbor = cached_nearest_neighbors().at(0);
-//        return (position() - nearest_neighbor->position()).length();
-//    }
-    
     // Returns distance from this Boid to its nearest neighbor, center to center.
     double distanceToNearestNeighbor() const
     {
-//        Boid* nearest_neighbor = cached_nearest_neighbors().at(0);
         return (position() - nearestNeighbor().position()).length();
     }
-
-    //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
     // For debugging: does this boid instance appear to be valid?
     // TODO 20230204 if needed again, should check other invariants.
@@ -1343,14 +1137,12 @@ public:
         up_memory_.clear();
     }
 
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-    // TODO 20251112 verify that this Boid is in the supposed Flock.
+    // Vverify that this Boid is in the supposed Flock.
     bool belongsToFlock(const Flock& supposed_flock) const
     {
         return ((getFlock() == &supposed_flock) and
                 (1 == std::ranges::count(flock_boids(), this)));
     }
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
     // Is given Boid heading in roughly the same direction as me?
     bool roughlyParallelHeading(const Boid& other)

@@ -32,8 +32,8 @@ namespace EvoFlock
 {
 
 // No evo. Replay previous results in visualizePreviouslyLoggedFlockParameters.
-inline static bool visualize_previous_results_mode = false;
-//inline static bool visualize_previous_results_mode = true;
+//inline static bool visualize_previous_results_mode = false;
+inline static bool visualize_previous_results_mode = true;
 
 
 // Accessors for global RS (RandomSequence) for all of EvoFlock
@@ -1436,17 +1436,35 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
         
         //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261128_ga_pred_no_align_obj with bigger flock
-
         // Saved best FP values from run 20261128_ga_pred_no_align_obj
         // (Pretty good overall, curvy and energetic, one dense swirling glob)
-        FlockParameters fp({93.8091, 96.8052, 57.5452, 57.8034, 43.2016,
-                            80.0619, 33.3132, 2.61022, 8.86762, 8.58562,
-                            -0.344055, -0.982801, 0.656446, 54.0459, 2.10518,
-                            7.31168, 1.77544, 38.9119, 0.761689, 0.702166,
-                            0.249524, 1.66081, 0.5296, 0.33489, 43.5465,
-                            44.3957, 8.84438, 0.501599, 0.107959});
+        // FlockParameters fp({93.8091, 96.8052, 57.5452, 57.8034, 43.2016,
+        //                     80.0619, 33.3132, 2.61022, 8.86762, 8.58562,
+        //                     -0.344055, -0.982801, 0.656446, 54.0459, 2.10518,
+        //                     7.31168, 1.77544, 38.9119, 0.761689, 0.702166,
+        //                     0.249524, 1.66081, 0.5296, 0.33489, 43.5465,
+        //                     44.3957, 8.84438, 0.501599, 0.107959});
+        
+        // Saved best FP values from run 20261203_ga_pred_tweak_density_0007
+        // (too stringy/ropey/snakey)
+        // FlockParameters fp({91.1044, 89.3706, 51.4237, 61.5648, 52.532,
+        //                     5.66122, 34.9095, 2.60056, 64.4615, 9.92898,
+        //                     -0.679932, -0.461319, 0.172202, 32.7546, 2.42501,
+        //                     1.71183, 1.24318, 84.0176, 0.914719, 0.332941,
+        //                     0.192199, 9.5645, -0.255692, 0.71193, 73.4866,
+        //                     19.9662, 2.84544, 0.606866, 0.361909});
+
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261203_ga_pred_tweak_density_0011 with bigger flock
+
+        // Saved best FP values from run 20261203_ga_pred_tweak_density_0011
+        // (very nice improvisation motion/shapes, still too ropey/snakey)
+        FlockParameters fp({72.228, 71.5983, 50.2926, 50.5697, 48.058,
+                            33.6338, 58.7596, 2.8652, 18.8935, 7.09494,
+                            -0.0447014, -0.965645, 0.487334, 47.1375, 4.44428,
+                            37.2386, 1.27234, 71.6575, 0.872475, 0.582017,
+                            0.629575, 7.60637, -0.0975273, 0.140583, 25.7057,
+                            1.77308, 3.2309, 0.785757, 0.392267});
 
         // TODO visualize_previous_results_mode
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

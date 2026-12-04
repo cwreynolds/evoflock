@@ -214,6 +214,17 @@ public:
                 //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
             }
             //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            
+            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+            // TODO 20261203 target_density: 0.0015 → 0.0007.
+
+            if (EF::predator_mode)
+            {
+                draw().cameraLookAt() = centroidOfCentroids();
+            }
+            
+            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+
             draw().endOneAnimatedFrame();
             clock().sleepUntilEndOfFrame(afap ? 0 : step_duration);
             clock().measureFrameDuration(run_sim_this_frame);
@@ -768,7 +779,8 @@ public:
 //            };
 
 //            double target_density = 0.0015;
-            double td = 0.0007;  // Center of target density range.
+//            double td = 0.0007;  // Center of target density range.
+            double td = 0.0011;  // Center of target density range.
             densities = { 0, td * 0.6, td * 0.8, td * 1.2, td * 1.4 };
 
             //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~

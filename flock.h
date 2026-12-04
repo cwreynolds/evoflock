@@ -753,15 +753,25 @@ public:
 
         if (EF::predator_mode)
         {
-            double target_density = 0.0015;
-            densities =
-            {
-                0,
-                target_density * 0.6,
-                target_density * 0.8,
-                target_density * 1.2,
-                target_density * 1.4
-            };
+            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+            // TODO 20261203 target_density: 0.0015 → 0.0007.
+//            double target_density = 0.0015;
+            
+//            double target_density = 0.0007;
+//            densities =
+//            {
+//                0,
+//                target_density * 0.6,
+//                target_density * 0.8,
+//                target_density * 1.2,
+//                target_density * 1.4
+//            };
+
+//            double target_density = 0.0015;
+            double td = 0.0007;  // Center of target density range.
+            densities = { 0, td * 0.6, td * 0.8, td * 1.2, td * 1.4 };
+
+            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
         }
 
         double score = parameterToWeightWithRamps(density, densities, scores);
@@ -1250,7 +1260,11 @@ public:
 
 //        double isolation_threshold = 5;  // QQQ raw inline constant !!!
 
-        double isolation_threshold = 3;  // QQQ raw inline constant !!!
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+        // TODO 20261203 isolation_threshold 3→4, isolationScore exponent 5→3.
+//        double isolation_threshold = 3;  // QQQ raw inline constant !!!
+        double isolation_threshold = 4;  // QQQ raw inline constant !!!
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -1282,8 +1296,15 @@ public:
 //        return std::pow(fraction_good, 10);
 
 //        double exponent = 10;
-        double exponent = 5;
+        
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+        // TODO 20261203 isolation_threshold 3→4, isolationScore exponent 5→3.
+
+//        double exponent = 5;
+        double exponent = 3;
         return std::pow(fraction_good, exponent);
+
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     }
@@ -1328,11 +1349,6 @@ public:
 
     double localCentroidScore() const
     {
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261202 add for sanity check.
-//        assert(sum_of_local_centroid_score_ > 0);
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
         return sum_of_local_centroid_score_ / boidStepPerSim();
     }
     

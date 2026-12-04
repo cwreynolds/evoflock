@@ -696,11 +696,6 @@ public:
         }
         double smoothness = fp().murmCentroidSmooth();
         setCentroid(centroid_memory_.blend(nearest, smoothness));
-        
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261202 add for sanity check.
-//        if (isSelected()){annotationLineToPoint(centroid(), Color::red(), 0.5);}
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     }
 
     double centroid_max_distance_ = 0;

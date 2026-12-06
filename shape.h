@@ -465,6 +465,44 @@ private:
     std::vector<int> voxels;
 };
 
+//~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+// TODO 20261204 break recordPerStepDensityScore() off into utility
+
+// Measure the density of a point cloud. Finds bounding sphere, then density is
+// number of points divided by the sphere volume. (In eg boids per cubic meter.)
+class PointCloudDensity
+{
+public:
+    PointCloudDensity() {}
+    PointCloudDensity(const std::vector<Vec3>& points) { points_ = points; }
+    void addPoint(const Vec3& point) { points_.push_back(point); }
+    size_t size() const { return points_.size(); }
+    auto begin() const { return points_.begin(); }
+    auto end() const { return points_.end(); }
+    Vec3 centroid() const
+    {
+      return std::reduce(begin(), end(), Vec3(), std::plus()) / size();
+    }
+    double density() const
+    {
+        double max_radius = 0;
+        Vec3 center = centroid();
+        for (auto point : points_)
+        {
+            max_radius = std::max(max_radius, (point - center).length());
+        }
+        
+        debugPrint(center)
+        debugPrint(max_radius)
+
+        return size() / shape::Sphere(center, max_radius).volume();
+    }
+private:
+    std::vector<Vec3> points_;
+};
+
+//~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 void unit_test()

@@ -266,12 +266,7 @@ void runOneFlockEvolution()
         use_separate_objective  = true;
         use_speed_objective     = true;
         use_curvature_objective = false;
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261128 move strength between last two values: 0.3 and 0.5
-//        use_alignment_objective = false;
-//        use_alignment_objective = true;
         use_alignment_objective = false;
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         use_cluster_objective   = false;
         use_centroid_objective  = false;
         use_density_objective   = true;

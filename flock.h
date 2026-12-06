@@ -743,9 +743,71 @@ public:
     //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
     // TODO 20261102 wip flock density score.
     
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    // TODO 20261205 WIP moving to shape::PointCloudDensity
+    
     double total_density_score_ = 0;
     
     
+//        void recordPerStepDensityScore()
+//        {
+//            double max_flock_radius = 0;
+//            for (auto b : boids())
+//            {
+//                // distance from boid to flock's centroidOfCentroids().
+//                double bcd = (b->position() - centroidOfCentroids()).length();
+//                if (max_flock_radius < bcd) { max_flock_radius = bcd; }
+//            }
+//            shape::Sphere flock_sphere(centroidOfCentroids(), max_flock_radius);
+//            double flock_volume = flock_sphere.volume();
+//            double density = boids().size() / flock_volume; //boids per m³
+//            double cubic_meter_per_boid = 1 / density;
+//            std::vector<double> densities = {0, 0.0020, 0.0030, 0.0055, 0.0065};
+//            std::vector<double> scores    = {0, 0,      1,      1,      0};
+//
+//            if (EF::predator_mode)
+//            {
+//                //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+//                // TODO 20261203 target_density: 0.0015 → 0.0007.
+//    //            double target_density = 0.0015;
+//
+//    //            double target_density = 0.0007;
+//    //            densities =
+//    //            {
+//    //                0,
+//    //                target_density * 0.6,
+//    //                target_density * 0.8,
+//    //                target_density * 1.2,
+//    //                target_density * 1.4
+//    //            };
+//
+//    //            double target_density = 0.0015;
+//    //            double td = 0.0007;  // Center of target density range.
+//                double td = 0.0011;  // Center of target density range.
+//                densities = { 0, td * 0.6, td * 0.8, td * 1.2, td * 1.4 };
+//
+//                //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+//            }
+//
+//            double score = parameterToWeightWithRamps(density, densities, scores);
+//
+//            // if ((clock().frameCounter() % 100) == 99)
+//            if (clock().frameCounter() == 499)
+//            {
+//                std::cout << "    " << clock().frameCounter();
+//                std::cout << ": flock density = " << density;
+//                std::cout << "  m³ per boid = " << cubic_meter_per_boid;
+//                std::cout << "  score = " << score;
+//                std::cout << std::endl;
+//            }
+//
+//            // Score "strength" for predator_mode
+//            double s = 0.3;
+//            total_density_score_ += (EF::predator_mode ?
+//                                     util::remap_interval(score, 0, 1, 1 - s, 1) :
+//                                     score);
+//        }
+
     void recordPerStepDensityScore()
     {
         double max_flock_radius = 0;
@@ -762,28 +824,25 @@ public:
         std::vector<double> densities = {0, 0.0020, 0.0030, 0.0055, 0.0065};
         std::vector<double> scores    = {0, 0,      1,      1,      0};
 
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+        // TODO 20261205 WIP moving to shape::PointCloudDensity
+        {
+            shape::PointCloudDensity pcd;  // Utility object to measure density.
+            for (auto b : boids()) { pcd.addPoint(b->position()); }
+            std::cout << "Density old and new:" << std::endl;
+            std::cout << density << std::endl;
+            std::cout << pcd.density() << std::endl;
+            
+            debugPrint(centroidOfCentroids())
+            debugPrint(max_flock_radius)
+
+        }
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+
         if (EF::predator_mode)
         {
-            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-            // TODO 20261203 target_density: 0.0015 → 0.0007.
-//            double target_density = 0.0015;
-            
-//            double target_density = 0.0007;
-//            densities =
-//            {
-//                0,
-//                target_density * 0.6,
-//                target_density * 0.8,
-//                target_density * 1.2,
-//                target_density * 1.4
-//            };
-
-//            double target_density = 0.0015;
-//            double td = 0.0007;  // Center of target density range.
             double td = 0.0011;  // Center of target density range.
             densities = { 0, td * 0.6, td * 0.8, td * 1.2, td * 1.4 };
-
-            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
         }
 
         double score = parameterToWeightWithRamps(density, densities, scores);
@@ -805,12 +864,15 @@ public:
                                  score);
     }
 
+    
+    
     double densityScore() const
     {
         return total_density_score_ / max_simulation_steps();
     }
 
-    
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
     //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
 
     // Needs refactoring, combines the (now) three objectives for murmuration.

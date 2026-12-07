@@ -810,33 +810,43 @@ public:
 
     void recordPerStepDensityScore()
     {
-        double max_flock_radius = 0;
-        for (auto b : boids())
-        {
-            // distance from boid to flock's centroidOfCentroids().
-            double bcd = (b->position() - centroidOfCentroids()).length();
-            if (max_flock_radius < bcd) { max_flock_radius = bcd; }
-        }
-        shape::Sphere flock_sphere(centroidOfCentroids(), max_flock_radius);
-        double flock_volume = flock_sphere.volume();
-        double density = boids().size() / flock_volume; //boids per m³
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+        // TODO 20261206 WIP moving to shape::PointCloudDensity
+
+//        double max_flock_radius = 0;
+//        for (auto b : boids())
+//        {
+//            // distance from boid to flock's centroidOfCentroids().
+//            double bcd = (b->position() - centroidOfCentroids()).length();
+//            if (max_flock_radius < bcd) { max_flock_radius = bcd; }
+//        }
+//        shape::Sphere flock_sphere(centroidOfCentroids(), max_flock_radius);
+//        double flock_volume = flock_sphere.volume();
+//        double density = boids().size() / flock_volume; //boids per m³
+//        double cubic_meter_per_boid = 1 / density;
+
+        shape::PointCloudDensity pcd;  // Utility object to measure density.
+        for (auto b : boids()) { pcd.addPoint(b->position()); }
+        double density = pcd.density();
         double cubic_meter_per_boid = 1 / density;
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+
         std::vector<double> densities = {0, 0.0020, 0.0030, 0.0055, 0.0065};
         std::vector<double> scores    = {0, 0,      1,      1,      0};
 
         //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
         // TODO 20261205 WIP moving to shape::PointCloudDensity
-        {
-            shape::PointCloudDensity pcd;  // Utility object to measure density.
-            for (auto b : boids()) { pcd.addPoint(b->position()); }
-            std::cout << "Density old and new:" << std::endl;
-            std::cout << density << std::endl;
-            std::cout << pcd.density() << std::endl;
-            
-            debugPrint(centroidOfCentroids())
-            debugPrint(max_flock_radius)
-
-        }
+//        {
+//            shape::PointCloudDensity pcd;  // Utility object to measure density.
+//            for (auto b : boids()) { pcd.addPoint(b->position()); }
+//            std::cout << "Density old and new:" << std::endl;
+//            std::cout << density << std::endl;
+//            std::cout << pcd.density() << std::endl;
+//            
+//            debugPrint(centroidOfCentroids())
+//            debugPrint(max_flock_radius)
+//
+//        }
         //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 
         if (EF::predator_mode)

@@ -26,7 +26,17 @@ public:
     Vec3 center;
     double radius = 1;
     double volume() const { return volumeFromRadius(radius); }
-    
+    Vec3 randomPointInside() { return randomPointInside(EF::RS()); }
+    Vec3 randomPointInside(RandomSequence& rs) const
+    {
+        return rs.randomPointInUnitRadiusSphere() * radius;
+    }
+    Vec3 randomPointOnSurface() { return randomPointOnSurface(EF::RS()); }
+    Vec3 randomPointOnSurface(RandomSequence& rs) const
+    {
+        return rs.randomUnitVector() * radius;
+    }
+
     // static utility functions:
     
     // Get radius from a sphere's volume. (Used for murmuration density.)
@@ -491,10 +501,6 @@ public:
         {
             max_radius = std::max(max_radius, (point - center).length());
         }
-        
-        debugPrint(center)
-        debugPrint(max_radius)
-
         return size() / shape::Sphere(center, max_radius).volume();
     }
 private:
@@ -636,6 +642,22 @@ void unit_test()
     assert(util::within_epsilon(v, 8, 0.0000000000001));
     
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+    // TODO 20261206 test PointCloudDensity
+    {
+        std::vector<Vec3> points;
+        Sphere s (Vec3(1, 1, 1), 2);
+        for (int i = 0; i < 100; i++) { points.push_back(s.randomPointInside()); }
+        PointCloudDensity pcd(points);
+
+        Vec3 sum_of_positions;
+        for (auto point : points) { sum_of_positions += point; }
+        Vec3 centroid0 = sum_of_positions / points.size();
+        Vec3 centroid1 = pcd.centroid();
+        assert(centroid0 == centroid1);
+    }
+    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 }
 
 }  // end of namespace shape

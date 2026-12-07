@@ -32,8 +32,8 @@ namespace EvoFlock
 {
 
 // No evo. Replay previous results in visualizePreviouslyLoggedFlockParameters.
-//inline static bool visualize_previous_results_mode = false;
-inline static bool visualize_previous_results_mode = true;
+inline static bool visualize_previous_results_mode = false;
+//inline static bool visualize_previous_results_mode = true;
 
 
 // Accessors for global RS (RandomSequence) for all of EvoFlock

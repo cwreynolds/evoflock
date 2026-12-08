@@ -783,6 +783,21 @@ public:
                             nearestNeighbors().at(2)->position());
     }
     
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    // TODO 20261207 add explicit control over caching in PointCloudDensity
+    
+    double localDensity() const
+    {
+        shape::PointCloudDensity neighbor_density;
+        for (auto n : nearestNeighbors())
+        {
+            neighbor_density.addPoint(n->position());
+        }
+        return neighbor_density.density();
+    }
+    
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
     // Draw annotation from this Boid along a given offset vector.
     void annotationLineOffset(Vec3 offset, Color color, double radius)
     {

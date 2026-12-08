@@ -478,6 +478,100 @@ private:
 //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 // TODO 20261204 break recordPerStepDensityScore() off into utility
 
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// TODO 20261207 add explicit control over caching in PointCloudDensity
+
+//    // Measure the density of a point cloud. Finds bounding sphere, then density is
+//    // number of points divided by the sphere volume. (In eg boids per cubic meter.)
+//    class PointCloudDensity
+//    {
+//    public:
+//        PointCloudDensity() {}
+//        PointCloudDensity(const std::vector<Vec3>& points) { points_ = points; }
+//        void addPoint(const Vec3& point) { points_.push_back(point); }
+//        size_t size() const { return points_.size(); }
+//        auto begin() const { return points_.begin(); }
+//        auto end() const { return points_.end(); }
+//        Vec3 centroid() const
+//        {
+//          return std::reduce(begin(), end(), Vec3(), std::plus()) / size();
+//        }
+//        double density() const
+//        {
+//            double max_radius = 0;
+//            Vec3 center = centroid();
+//            for (auto point : points_)
+//            {
+//                max_radius = std::max(max_radius, (point - center).length());
+//            }
+//            return size() / shape::Sphere(center, max_radius).volume();
+//        }
+//    private:
+//        std::vector<Vec3> points_;
+//    };
+
+//    // Measure the density of a point cloud. Finds bounding sphere, then density is
+//    // number of points divided by the sphere volume. (In eg boids per cubic meter.)
+//    class PointCloudDensity
+//    {
+//    public:
+//        PointCloudDensity() {}
+//        PointCloudDensity(const std::vector<Vec3>& points) { points_ = points; }
+//    //    void addPoint(const Vec3& point) { points_.push_back(point); }
+//        size_t size() const { return points_.size(); }
+//        auto begin() const { return points_.begin(); }
+//        auto end() const { return points_.end(); }
+//        void addPoint(const Vec3& point)
+//        {
+//            points_.push_back(point);
+//            cache_valid_ = false;
+//        }
+//
+//    //    Vec3 centroid() const
+//    //    {
+//    //        return std::reduce(begin(), end(), Vec3(), std::plus()) / size();
+//    //    }
+//        Vec3 centroid()
+//        {
+//            if (not cache_valid_)
+//            {
+//                centroid_ = std::reduce(begin(), end(), Vec3(), std::plus()) / size();
+//                cache_valid_ = true;
+//            }
+//            return centroid_;
+//
+//        }
+//    //    double density() const
+//    //    {
+//    //        double max_radius = 0;
+//    //        Vec3 center = centroid();
+//    //        for (auto point : points_)
+//    //        {
+//    //            max_radius = std::max(max_radius, (point - center).length());
+//    //        }
+//    //        return size() / shape::Sphere(center, max_radius).volume();
+//    //    }
+//        double density()
+//        {
+//            if (not cache_valid_)
+//            {
+//                double max_radius = 0;
+//                for (auto point : points_)
+//                {
+//                    max_radius = std::max(max_radius, (point - centroid()).length());
+//                }
+//                density_ = size() / shape::Sphere(centroid(), max_radius).volume();
+//                cache_valid_ = true;
+//            }
+//            return density_;
+//        }
+//    private:
+//        Vec3 centroid_;
+//        double density_;
+//        std::vector<Vec3> points_;
+//        bool cache_valid_ = false;
+//    };
+
 // Measure the density of a point cloud. Finds bounding sphere, then density is
 // number of points divided by the sphere volume. (In eg boids per cubic meter.)
 class PointCloudDensity
@@ -485,27 +579,51 @@ class PointCloudDensity
 public:
     PointCloudDensity() {}
     PointCloudDensity(const std::vector<Vec3>& points) { points_ = points; }
-    void addPoint(const Vec3& point) { points_.push_back(point); }
     size_t size() const { return points_.size(); }
     auto begin() const { return points_.begin(); }
     auto end() const { return points_.end(); }
-    Vec3 centroid() const
+    void addPoint(const Vec3& point)
     {
-      return std::reduce(begin(), end(), Vec3(), std::plus()) / size();
+        points_.push_back(point);
+        cache_valid_ = false;
     }
-    double density() const
+    Vec3 centroid()
     {
-        double max_radius = 0;
-        Vec3 center = centroid();
-        for (auto point : points_)
+        if (not cache_valid_)
         {
-            max_radius = std::max(max_radius, (point - center).length());
+            centroid_ = std::reduce(begin(), end(), Vec3(), std::plus()) / size();
+            cache_valid_ = true;
         }
-        return size() / shape::Sphere(center, max_radius).volume();
+        return centroid_;
+        
+    }
+    double density()
+    {
+        if (not cache_valid_)
+        {
+            double max_radius = 0;
+            for (auto point : points_)
+            {
+                max_radius = std::max(max_radius, (point - centroid()).length());
+            }
+            density_ = size() / shape::Sphere(centroid(), max_radius).volume();
+            cache_valid_ = true;
+        }
+        return density_;
+    }
+    void clear()
+    {
+        points_.clear();
+        cache_valid_ = false;
     }
 private:
+    Vec3 centroid_;
+    double density_;
     std::vector<Vec3> points_;
+    bool cache_valid_ = false;
 };
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 

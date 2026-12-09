@@ -74,6 +74,10 @@ inline static bool use_isolation_objective  = true;
 inline static bool use_local_centroid_objective  = true;
 //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
+//~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
+// TODO 20261209 WIP on new "anti donut" for predator_mode.
+inline static bool use_anti_donut_objective  = true;
+//~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
 //~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~
 // TODO 20260428 move temp murmuration parameters to EF
@@ -259,6 +263,11 @@ void runOneFlockEvolution()
         // TODO 20261130 WIP on new "local_centroid" for predator_mode.
         use_local_centroid_objective = false;
         //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
+        
+        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
+        // TODO 20261209 WIP on new "anti donut" for predator_mode.
+        use_anti_donut_objective  = false;
+        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
     }
     else if (predator_mode)
     {
@@ -275,6 +284,11 @@ void runOneFlockEvolution()
         // TODO 20261130 WIP on new "local_centroid" for predator_mode.
         use_local_centroid_objective = true;
         //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
+        
+        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
+        // TODO 20261209 WIP on new "anti donut" for predator_mode.
+        use_anti_donut_objective  = true;
+        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
     }
     else
     {
@@ -290,6 +304,11 @@ void runOneFlockEvolution()
         //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
         // TODO 20261130 WIP on new "local_centroid" for predator_mode.
         use_local_centroid_objective = false;
+        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
+
+        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
+        // TODO 20261209 WIP on new "anti donut" for predator_mode.
+        use_anti_donut_objective  = false;
         //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
     }
 
@@ -1458,17 +1477,26 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
         //                     0.629575, 7.60637, -0.0975273, 0.140583, 25.7057,
         //                     1.77308, 3.2309, 0.785757, 0.392267});
 
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261207_ga_pred_new_local_density with bigger flock
-
         // Saved best FP values from run 20261207_ga_pred_new_local_density
         // (Still snakey but I guess thicker snakes?)
-        FlockParameters fp({84.6185, 98.0424, 62.0427, 51.3025, 48.5604,
-                            69.8324, 60.5038, 2.44607, 79.2472, 7.20755,
-                            -0.597876, -0.890256, 0.541442, 68.6799, 9.37827,
-                            2.31749, 1.99668, 91.139, 0.659753, 0.0768312,
-                            0.840255, 24.5859, -0.311718, 0.877049, 56.3755,
-                            13.0304, 3.67796, 0.616468, 0.0628953});
+        // FlockParameters fp({84.6185, 98.0424, 62.0427, 51.3025, 48.5604,
+        //                     69.8324, 60.5038, 2.44607, 79.2472, 7.20755,
+        //                     -0.597876, -0.890256, 0.541442, 68.6799, 9.37827,
+        //                     2.31749, 1.99668, 91.139, 0.659753, 0.0768312,
+        //                     0.840255, 24.5859, -0.311718, 0.877049, 56.3755,
+        //                     13.0304, 3.67796, 0.616468, 0.0628953});
+
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261209_ga_pred_local_density_0065 with bigger flock
+
+        // Saved best FP values from run 20261209_ga_pred_local_density_0065
+        // (Still snakey but I guess thicker snakes?)
+        FlockParameters fp({96.0797, 91.0058, 59.6646, 76.7341, 30.6635,
+                            84.6878, 4.59545, 2.46917, 63.057, 6.67883,
+                            -0.960066, -0.986271, 0.714691, 54.0254, 6.95848,
+                            33.4512, 1.9396, 50.8459, 0.431952, 0.354129,
+                            0.378542, 19.0648, 0.846372, 0.144715, 49.0447,
+                            4.79769, 2.89637, 0.373219, 0.0996958});
 
         // TODO visualize_previous_results_mode
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -490,7 +490,17 @@ public:
         // TODO 20261130 WIP on new "local_centroid" for predator_mode.
         if (EF::use_local_centroid_objective) { recordLocalCentroidScorePerStep(); }
         //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
+
+        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
+        // TODO 20261209 WIP on new "anti donut" for predator_mode.
+        if (EF::use_anti_donut_objective) { recordAntiDonutScorePerStep(); }
+        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
     }
+
+    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
+    // TODO 20261209 WIP on new "anti donut" for predator_mode.
+    void recordAntiDonutScorePerStep() { xxxTrackDonutHoleAxisChanges(); }
+    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
     void xxxTrackDonutHoleAxisChanges()
     {
@@ -1391,7 +1401,9 @@ public:
 //                                              // target density is 0.0011
 //                double min_density = 0.0080;  // QQQ raw inline constant !!!
 //                                              // target density is 0.0011
-                double min_density = 0.0050;  // QQQ raw inline constant !!!
+//                double min_density = 0.0050;  // QQQ raw inline constant !!!
+//                                              // target density is 0.0011
+                double min_density = 0.0065;  // QQQ raw inline constant !!!
                                               // target density is 0.0011
                 double local_density = boid->localDensity();
                 if (local_density < min_density) { total_isolated_score_++; }

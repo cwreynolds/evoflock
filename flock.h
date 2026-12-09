@@ -1329,6 +1329,51 @@ public:
 //            }
 //        }
 
+    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
+    // TODO 20261208 fix bug with caching, add accessor for radius().
+
+//        void recordIsolationScorePerStep()
+//        {
+//            bool try_local_density_metric = true;
+//
+//            if (try_local_density_metric)
+//            {
+//                for (auto boid : boids())
+//                {
+//    //                double min_density = 0.0005;  // QQQ raw inline constant !!!
+//    //                double min_density = 0.0002;  // QQQ raw inline constant !!!
+//    //                                              // target density is 0.0011
+//    //                double min_density = 0.0004;  // QQQ raw inline constant !!!
+//    //                                              // target density is 0.0011
+//    //                double min_density = 0.0007;  // QQQ raw inline constant !!!
+//    //                                              // target density is 0.0011
+//                    double min_density = 0.0022;  // QQQ raw inline constant !!!
+//                                                  // target density is 0.0011
+//                    double local_density = boid->localDensity();
+//                    if (local_density < min_density) { total_isolated_score_++; }
+//                    if (local_density < min_density)
+//                    {
+//                        boid->annotationLineToPoint({}, Color(0.5), 0.05);
+//                    }
+//                }
+//            }
+//            else
+//            {
+//                // XXX previous "isolated if distance to nearerst neighbor too big"
+//                for (auto boid : boids())
+//                {
+//                    double isolation_threshold = 4;  // QQQ raw inline constant !!!
+//                    double nnd = boid->distanceToNearestNeighbor();
+//                    if (nnd > isolation_threshold) { total_isolated_score_++; }
+//                    if (nnd > isolation_threshold)
+//                    {
+//                        Vec3 nnp = boid->nearestNeighbor().position();
+//                        draw().addAnnotationLine(nnp, boid->position(), Color(0.5));
+//                    }
+//                }
+//            }
+//        }
+    
     void recordIsolationScorePerStep()
     {
         bool try_local_density_metric = true;
@@ -1337,26 +1382,31 @@ public:
         {
             for (auto boid : boids())
             {
-//                double min_density = 0.0005;  // QQQ raw inline constant !!!
-//                double min_density = 0.0002;  // QQQ raw inline constant !!!
+                // TODO maybe this should look not at density, but at distance
+                // to n7, the furthest neighbor, as in the "isolated if distance
+                // to nearest neighbor too big" version
+                
+                
+//                double min_density = 0.0022;  // QQQ raw inline constant !!!
 //                                              // target density is 0.0011
-//                double min_density = 0.0004;  // QQQ raw inline constant !!!
+//                double min_density = 0.0080;  // QQQ raw inline constant !!!
 //                                              // target density is 0.0011
-//                double min_density = 0.0007;  // QQQ raw inline constant !!!
-//                                              // target density is 0.0011
-                double min_density = 0.0022;  // QQQ raw inline constant !!!
+                double min_density = 0.0050;  // QQQ raw inline constant !!!
                                               // target density is 0.0011
                 double local_density = boid->localDensity();
                 if (local_density < min_density) { total_isolated_score_++; }
                 if (local_density < min_density)
                 {
-                    boid->annotationLineToPoint({}, Color(0.5), 0.05);
+//                    boid->annotationLineToPoint({}, Color(0.5), 0.05);
+                    
+                    Vec3 n7 = boid->nearestNeighbors().back()->position();
+                    boid->annotationLineToPoint(n7, Color::orange(), 0.05);
                 }
             }
         }
         else
         {
-            // XXX previous "isolated if distance to nearerst neighbor too big"
+            // XXX previous "isolated if distance to nearest neighbor too big"
             for (auto boid : boids())
             {
                 double isolation_threshold = 4;  // QQQ raw inline constant !!!
@@ -1370,6 +1420,8 @@ public:
             }
         }
     }
+
+    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
 
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

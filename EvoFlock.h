@@ -274,7 +274,11 @@ void runOneFlockEvolution()
         use_avoid_objective     = true;
         use_separate_objective  = true;
         use_speed_objective     = true;
-        use_curvature_objective = false;
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        // TODO 20261210 try with curvature limiter (less is better)
+//        use_curvature_objective = false;
+        use_curvature_objective = true;
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
         use_alignment_objective = false;
         use_cluster_objective   = false;
         use_centroid_objective  = false;
@@ -1486,18 +1490,27 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
         //                     0.840255, 24.5859, -0.311718, 0.877049, 56.3755,
         //                     13.0304, 3.67796, 0.616468, 0.0628953});
 
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261209_ga_pred_local_density_0065 with bigger flock
-
         // Saved best FP values from run 20261209_ga_pred_local_density_0065
         // (Still snakey but I guess thicker snakes?)
-        FlockParameters fp({96.0797, 91.0058, 59.6646, 76.7341, 30.6635,
-                            84.6878, 4.59545, 2.46917, 63.057, 6.67883,
-                            -0.960066, -0.986271, 0.714691, 54.0254, 6.95848,
-                            33.4512, 1.9396, 50.8459, 0.431952, 0.354129,
-                            0.378542, 19.0648, 0.846372, 0.144715, 49.0447,
-                            4.79769, 2.89637, 0.373219, 0.0996958});
+        // FlockParameters fp({96.0797, 91.0058, 59.6646, 76.7341, 30.6635,
+        //                     84.6878, 4.59545, 2.46917, 63.057, 6.67883,
+        //                     -0.960066, -0.986271, 0.714691, 54.0254, 6.95848,
+        //                     33.4512, 1.9396, 50.8459, 0.431952, 0.354129,
+        //                     0.378542, 19.0648, 0.846372, 0.144715, 49.0447,
+        //                     4.79769, 2.89637, 0.373219, 0.0996958});
 
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261209_ga_pred_sep_only_when_aligned with bigger flock
+        
+        // Saved best FP values from run 20261209_ga_pred_sep_only_when_aligned
+        // ()
+        FlockParameters fp({79.8928, 94.8388, 66.0588, 52.5699, 60.9599,
+                            47.0274, 65.5725, 3.27464, 76.1546, 38.9328,
+                            -0.406771, -0.334944, 0.341864, 81.8801,
+                            0.906787, 47.1645, 1.11875, 53.355, 0.977509,
+                            0.0428645, 0.44531, 17.5047, -0.868866, 0.549211,
+                            44.4338, 67.422, 3.41148, 0.853488, 0.260836});
+        
         // TODO visualize_previous_results_mode
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

@@ -26,16 +26,22 @@ public:
     Vec3 center;
     double radius = 1;
     double volume() const { return volumeFromRadius(radius); }
+    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+    // TODO 20261210 oops, don't forget center offset from global origin.
+
     Vec3 randomPointInside() { return randomPointInside(EF::RS()); }
     Vec3 randomPointInside(RandomSequence& rs) const
     {
-        return rs.randomPointInUnitRadiusSphere() * radius;
+//        return rs.randomPointInUnitRadiusSphere() * radius;
+        return center + (rs.randomPointInUnitRadiusSphere() * radius);
     }
     Vec3 randomPointOnSurface() { return randomPointOnSurface(EF::RS()); }
     Vec3 randomPointOnSurface(RandomSequence& rs) const
     {
-        return rs.randomUnitVector() * radius;
+//        return rs.randomUnitVector() * radius;
+        return center + (rs.randomUnitVector() * radius);
     }
+    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
 
     // static utility functions:
     

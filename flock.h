@@ -651,7 +651,11 @@ public:
         {
             double distance = b->distanceToNearestNeighbor();
             double score = parameterToWeightWithRamps(distance, d, s);
-            if (EF::murmuration_mode)
+            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            // TODO 20261209 for isolation, try max dist to furthest neighbor.
+//            if (EF::murmuration_mode)
+            if (EF::murmuration_mode or EF::predator_mode)
+            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             {
                 Vec3 nn_forward = b->nearestNeighbor().forward();
                 score *= util::clip01(Vec3::dot(b->forward(), nn_forward));
@@ -774,19 +778,19 @@ public:
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     // TODO 20261205 WIP moving to shape::PointCloudDensity
     
+    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+    // TODO 20261210 recordPerStepDensityScore() target density 0.0011 to 0.0020
+    
     double total_density_score_ = 0;
 
     void recordPerStepDensityScore()
     {
-//        shape::PointCloudDensity pcd;  // Utility object to measure density.
-//        for (auto b : boids()) { pcd.addPoint(b->position()); }
-//        double density = pcd.density();
-//        double cubic_meter_per_boid = 1 / density;
         std::vector<double> densities = {0, 0.0020, 0.0030, 0.0055, 0.0065};
         std::vector<double> scores    = {0, 0,      1,      1,      0};
         if (EF::predator_mode)
         {
-            double td = 0.0011;  // Center of target density range.
+//            double td = 0.0011;  // Center of target density range.
+            double td = 0.0020;  // Center of target density range.
             densities = { 0, td * 0.6, td * 0.8, td * 1.2, td * 1.4 };
         }
         double density = flock_density_.density();
@@ -810,7 +814,8 @@ public:
                                  score);
     }
 
-    
+    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+
     
     double densityScore() const
     {
@@ -1126,13 +1131,18 @@ public:
         double score = 0;
         double average_curvature = sum_curvature_ / boidStepPerSim();
         double max_penalty = 0.2;
-        if (EF::murmuration_mode)
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        // TODO 20261210 curvature limiter (less is better) for pred OR murm.
+//        if (EF::murmuration_mode)
+        if (EF::murmuration_mode or EF::predator_mode)
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
         {
             //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
             // TODO 20261120 oops that version was always either 0.8 or 1.0
 //            double max_curvature = 0.5;  // 0.075 in previous too-curvy version
 //            score = average_curvature < max_curvature ? 1 : 1 - max_penalty;
 
+            // Objective to LIMIT curvature: go as straight as is possible.
             score =  util::remap_interval_clip(average_curvature,
                                                0.05, 0.09,
                                                1, 1 - max_penalty);
@@ -1141,6 +1151,7 @@ public:
         }
         else
         {
+            // Objective to BOOST curvature: the curvier the better.
             score =  util::remap_interval_clip(average_curvature,
                                                0, 0.1,
                                                1 - max_penalty, 1);
@@ -1384,35 +1395,88 @@ public:
 //            }
 //        }
     
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    // TODO 20261209 for isolation, try max dist to furthest neighbor.
+    
+//        void recordIsolationScorePerStep()
+//        {
+//            bool try_local_density_metric = true;
+//
+//            if (try_local_density_metric)
+//            {
+//                for (auto boid : boids())
+//                {
+//                    // TODO maybe this should look not at density, but at distance
+//                    // to n7, the furthest neighbor, as in the "isolated if distance
+//                    // to nearest neighbor too big" version
+//
+//
+//    //                double min_density = 0.0022;  // QQQ raw inline constant !!!
+//    //                                              // target density is 0.0011
+//    //                double min_density = 0.0080;  // QQQ raw inline constant !!!
+//    //                                              // target density is 0.0011
+//    //                double min_density = 0.0050;  // QQQ raw inline constant !!!
+//    //                                              // target density is 0.0011
+//                    double min_density = 0.0065;  // QQQ raw inline constant !!!
+//                                                  // target density is 0.0011
+//                    double local_density = boid->localDensity();
+//                    if (local_density < min_density) { total_isolated_score_++; }
+//                    if (local_density < min_density)
+//                    {
+//    //                    boid->annotationLineToPoint({}, Color(0.5), 0.05);
+//
+//                        Vec3 n7 = boid->nearestNeighbors().back()->position();
+//                        boid->annotationLineToPoint(n7, Color::orange(), 0.05);
+//                    }
+//                }
+//            }
+//            else
+//            {
+//                // XXX previous "isolated if distance to nearest neighbor too big"
+//                for (auto boid : boids())
+//                {
+//                    double isolation_threshold = 4;  // QQQ raw inline constant !!!
+//                    double nnd = boid->distanceToNearestNeighbor();
+//                    if (nnd > isolation_threshold) { total_isolated_score_++; }
+//                    if (nnd > isolation_threshold)
+//                    {
+//                        Vec3 nnp = boid->nearestNeighbor().position();
+//                        draw().addAnnotationLine(nnp, boid->position(), Color(0.5));
+//                    }
+//                }
+//            }
+//        }
+
     void recordIsolationScorePerStep()
     {
-        bool try_local_density_metric = true;
-        
-        if (try_local_density_metric)
+//        bool try_local_density_metric = true;
+//        if (try_local_density_metric)
+        bool try_n7_dist_metric = true;
+        if (try_n7_dist_metric)
         {
             for (auto boid : boids())
             {
-                // TODO maybe this should look not at density, but at distance
-                // to n7, the furthest neighbor, as in the "isolated if distance
-                // to nearest neighbor too big" version
+//                double min_density = 0.0065;  // QQQ raw inline constant !!!
+//                                              // target density is 0.0011
+//                double local_density = boid->localDensity();
+//                if (local_density < min_density) { total_isolated_score_++; }
+//                if (local_density < min_density)
+//                {
+//                    Vec3 n7 = boid->nearestNeighbors().back()->position();
+//                    boid->annotationLineToPoint(n7, Color::orange(), 0.05);
+//                }
                 
-                
-//                double min_density = 0.0022;  // QQQ raw inline constant !!!
-//                                              // target density is 0.0011
-//                double min_density = 0.0080;  // QQQ raw inline constant !!!
-//                                              // target density is 0.0011
-//                double min_density = 0.0050;  // QQQ raw inline constant !!!
-//                                              // target density is 0.0011
-                double min_density = 0.0065;  // QQQ raw inline constant !!!
-                                              // target density is 0.0011
-                double local_density = boid->localDensity();
-                if (local_density < min_density) { total_isolated_score_++; }
-                if (local_density < min_density)
+                // Max allowable distance to furthest neighbor ("n7").
+                double max_distance = 10;  // QQQ raw inline constant !!!
+                // Position of furthest neighbor.
+                Vec3 n7_pos = boid->nearestNeighbors().back()->position();
+                // Distance to n7.
+                double n7_distance = (boid->position() - n7_pos).length();
+
+                if (n7_distance > max_distance)
                 {
-//                    boid->annotationLineToPoint({}, Color(0.5), 0.05);
-                    
-                    Vec3 n7 = boid->nearestNeighbors().back()->position();
-                    boid->annotationLineToPoint(n7, Color::orange(), 0.05);
+                    total_isolated_score_++;
+                    boid->annotationLineToPoint(n7_pos, Color::orange(), 0.05);
                 }
             }
         }

@@ -789,8 +789,14 @@ public:
         std::vector<double> scores    = {0, 0,      1,      1,      0};
         if (EF::predator_mode)
         {
+            //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
+            // TODO 20261210 try removing the "strength reduction" for pred_mode
+            
 //            double td = 0.0011;  // Center of target density range.
-            double td = 0.0020;  // Center of target density range.
+//            double td = 0.0020;  // Center of target density range.
+            double td = 0.0010;  // Center of target density range.
+
+            //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
             densities = { 0, td * 0.6, td * 0.8, td * 1.2, td * 1.4 };
         }
         double density = flock_density_.density();
@@ -806,12 +812,19 @@ public:
             std::cout << "  score = " << score;
             std::cout << std::endl;
         }
+        
+        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
+        // TODO 20261210 try removing the "strength reduction" for pred_mode
 
-        // Score "strength" for predator_mode
-        double s = 0.3;
-        total_density_score_ += (EF::predator_mode ?
-                                 util::remap_interval(score, 0, 1, 1 - s, 1) :
-                                 score);
+//        // Score "strength" for predator_mode
+//        double s = 0.3;
+//        total_density_score_ += (EF::predator_mode ?
+//                                 util::remap_interval(score, 0, 1, 1 - s, 1) :
+//                                 score);
+
+        total_density_score_ += score;
+
+        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
     }
 
     //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~

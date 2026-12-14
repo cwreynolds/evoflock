@@ -788,7 +788,10 @@ public:
         {
             shape::Plane plane = boid->getNeighborPlane();
             double distance = plane.pointToSurfaceDistance(boid->position());
-            double max = 3; // TODO inline constant, in diameters
+            //~     ~     ~     ~     ~     ~     ~     ~     ~     ~     ~
+//            double max = 3; // TODO inline constant, in diameters
+            double max = 6; // TODO inline constant, in diameters
+            //~     ~     ~     ~     ~     ~     ~     ~     ~     ~     ~
             double score = util::remap_interval_clip(distance, 0, max, 1, 0);
             sum_of_boid_manifold_score_ += score;
         }

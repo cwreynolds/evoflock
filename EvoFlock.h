@@ -32,8 +32,8 @@ namespace EvoFlock
 {
 
 // No evo. Replay previous results in visualizePreviouslyLoggedFlockParameters.
-inline static bool visualize_previous_results_mode = false;
-//inline static bool visualize_previous_results_mode = true;
+//inline static bool visualize_previous_results_mode = false;
+inline static bool visualize_previous_results_mode = true;
 
 
 // Accessors for global RS (RandomSequence) for all of EvoFlock
@@ -1554,70 +1554,29 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
         //                     30.8908, 0.113022, 0.849148, 93.7658, 76.1535,
         //                     3.92843, 0.607831, 0.482997});
         
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261212_ga_pred_adj_centerMaxDist with bigger flock
-        
         // Saved best FP values from run 20261212_ga_pred_adj_centerMaxDist
         // (Good, non-boring motion, but basically a convoluted donut.)
-        FlockParameters fp({95.3816, 87.8488, 56.8968, 45.4682, 65.1395,
-                            25.5884, 81.928, 4.04849, 89.6485, 8.89295,
-                            -0.622659, -0.313289, 0.453982, 72.8575, 0.69983,
-                            17.6337, 1.76242, 78.716, 0.655245, 0.0993204,
-                            0.0441069, 13.2151, -0.217505, 0.174566, 35.3359,
-                            8.19993, 3.54844, 0.075581, 0.425731});
+        // FlockParameters fp({95.3816, 87.8488, 56.8968, 45.4682, 65.1395,
+        //                     25.5884, 81.928, 4.04849, 89.6485, 8.89295,
+        //                     -0.622659, -0.313289, 0.453982, 72.8575, 0.69983,
+        //                     17.6337, 1.76242, 78.716, 0.655245, 0.0993204,
+        //                     0.0441069, 13.2151, -0.217505, 0.174566, 35.3359,
+        //                     8.19993, 3.54844, 0.075581, 0.425731});
+        
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO xxx with bigger flock
+        
+        // Saved best FP values from run xxx
+        // (Good. Looks organic and interesting. Perhaps a little too curvy.
+        // Broad groups, less stringy lines, as manifold obj was intended.)
+        FlockParameters fp({49.4416, 95.8275, 95.8029, 67.5935, 70.5188,
+                            13.1591, 54.6, 3.04848, 61.4131, 6.87777,
+                            -0.17555, -0.622326, 0.499668, 49.3337, 5.08667,
+                            13.5813, 1.92135, 60.6321, 0.186782, 0.219856,
+                            0.888574, 17.3627, -0.246495, 0.208866, 26.3388,
+                            11.085, 3.87692, 0.305222, 0.862879});
         
         // TODO visualize_previous_results_mode
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-        
-        
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20260716 VERY TEMP FOR QUICK TEST Use big flock and skipThink
-        //               for EF::visualizePreviouslyLoggedFlockParameters()
-        //               NEED TO SAVE AND RESTORE THESE GLOBAL PARAMETERS.
-
-//    //        if (murmuration_mode) { override_boids_per_flock = 2000; }
-//            if (murmuration_mode) { override_boids_per_flock = 4000; }
-//
-//            if (murmuration_mode) { override_skip_think = 10; }
-//
-//
-//    //        if (murmuration_mode) { fp.centerMaxDist() = 200; }
-//    //        if (murmuration_mode) { fp.centerMaxDist() = 300; }
-//    //        if (murmuration_mode) { fp.centerMaxDist() = 400; }
-//            if (murmuration_mode) { fp.centerMaxDist() = 600; }
-
-//        if (murmuration_mode) { override_boids_per_flock = 4000; }
-//        if (murmuration_mode) { override_skip_think = 10; }
-//        if (murmuration_mode) { fp.centerMaxDist() = 600; }
-
-        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-        // TODO 20260717 try centerMaxDist() SMALLER than default (50)
-        
-//            if (murmuration_mode) { override_boids_per_flock = 2000; }
-//            if (murmuration_mode) { override_skip_think = 0; }
-//    //        if (murmuration_mode) { fp.centerMaxDist() = 80; }
-//            if (murmuration_mode) { fp.centerMaxDist() = 60; }
-
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261114 smaller pop for murm in viz_prev
-
-//            if (murmuration_mode)
-//            {
-//                override_boids_per_flock = 2000;
-//                override_skip_think = 0;
-//    //            fp.centerMaxDist() = 60;
-//    //            fp.centerMaxDist() = fp.sphereRadius(); // aka 50
-//                fp.centerMaxDist() = fp.sphereRadius() * 0.8; // aka 40
-//            }
-
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-
-        
-        debugPrint(fp.centerMaxDist());
-
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
         

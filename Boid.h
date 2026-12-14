@@ -467,6 +467,20 @@ public:
         //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        
+        
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        // TODO 20261213 WIP adding EF::use_manifold_objective
+
+        if (EF::use_manifold_objective)
+        {
+//            Vec3 stm = steerTowardManifold() * fp().murmManifoldStrength();
+//            combined_steering += stm;
+            combined_steering += (steerTowardManifold() *
+                                  fp().murmManifoldStrength());
+        }
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+
         saveAnnotation(s, a, c, ap, as, combined_steering);
         return combined_steering;
     }

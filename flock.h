@@ -495,6 +495,11 @@ public:
         // TODO 20261209 WIP on new "anti donut" for predator_mode.
         if (EF::use_anti_donut_objective) { recordAntiDonutScorePerStep(); }
         //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
+
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        // TODO 20261213 WIP adding EF::use_manifold_objective
+        if (EF::use_manifold_objective) { recordManifoldScorePerStep(); }
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
     }
 
     //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
@@ -771,6 +776,26 @@ public:
     }
 
     //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+    
+    
+    
+    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+    // TODO 20261213 WIP adding EF::use_manifold_objective
+    
+    void recordManifoldScorePerStep()
+    {
+        for (auto boid : boids())
+        {
+            shape::Plane plane = boid->getNeighborPlane();
+            double distance = plane.pointToSurfaceDistance(boid->position());
+            double max = 3; // TODO inline constant, in diameters
+            double score = util::remap_interval_clip(distance, 0, max, 1, 0);
+            sum_of_boid_manifold_score_ += score;
+        }
+    }
+    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+
+    
 
     //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
     // TODO 20261102 wip flock density score.

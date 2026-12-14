@@ -83,6 +83,12 @@ inline VecOfStrings mof_names()
     if (EF::use_anti_donut_objective) { strings.push_back("anti-donut"); }
     //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
+    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+    // TODO 20261213 WIP adding EF::use_manifold_objective
+//    inline static bool use_manifold_objective = true;
+    if (EF::use_manifold_objective) { strings.push_back("manifold"); }
+    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+
     return strings;
 }
 
@@ -121,6 +127,13 @@ inline MOF multiObjectiveFitnessOfFlock(const Flock& flock)
     if (EF::use_anti_donut_objective) { a(flock.centroidAntiDonutScore()); }
     //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
+    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+    // TODO 20261213 WIP adding EF::use_manifold_objective
+//    inline static bool use_manifold_objective = true;
+//    if (EF::use_manifold_objective) { strings.push_back("manifold"); }
+    if (EF::use_manifold_objective) { a(flock.centroidManifoldScore()); }
+    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+    
     return MOF(o, mof_names());
 }
 

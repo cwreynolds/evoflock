@@ -79,6 +79,11 @@ inline static bool use_local_centroid_objective  = true;
 inline static bool use_anti_donut_objective  = true;
 //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
+//~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+// TODO 20261213 WIP adding EF::use_manifold_objective
+inline static bool use_manifold_objective = true;
+//~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+
 //~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~
 // TODO 20260428 move temp murmuration parameters to EF
 double center_max_dist = 40;
@@ -268,17 +273,26 @@ void runOneFlockEvolution()
         // TODO 20261209 WIP on new "anti donut" for predator_mode.
         use_anti_donut_objective  = false;
         //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
+        
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        // TODO 20261213 WIP adding EF::use_manifold_objective
+        use_manifold_objective = false;
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
     }
     else if (predator_mode)
     {
         use_avoid_objective     = true;
         use_separate_objective  = true;
         use_speed_objective     = true;
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
         // TODO 20261210 try with curvature limiter (less is better)
 //        use_curvature_objective = false;
-        use_curvature_objective = true;
         //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        // TODO 20261213 WIP adding EF::use_manifold_objective
+//        use_curvature_objective = true;
+        use_curvature_objective = false;
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
         use_alignment_objective = false;
         use_cluster_objective   = false;
         use_centroid_objective  = false;
@@ -291,8 +305,17 @@ void runOneFlockEvolution()
         
         //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
         // TODO 20261209 WIP on new "anti donut" for predator_mode.
-        use_anti_donut_objective  = true;
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        // TODO 20261213 WIP adding EF::use_manifold_objective
+//        use_anti_donut_objective  = true;
+        use_anti_donut_objective  = false;
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
         //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
+        
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        // TODO 20261213 WIP adding EF::use_manifold_objective
+        use_manifold_objective = true;
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
     }
     else
     {
@@ -314,6 +337,11 @@ void runOneFlockEvolution()
         // TODO 20261209 WIP on new "anti donut" for predator_mode.
         use_anti_donut_objective  = false;
         //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
+
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        // TODO 20261213 WIP adding EF::use_manifold_objective
+        use_manifold_objective = false;
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
     }
 
     debugPrint(murmuration_mode);
@@ -1507,10 +1535,7 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
         //                     0.906787, 47.1645, 1.11875, 53.355, 0.977509,
         //                     0.0428645, 0.44531, 17.5047, -0.868866, 0.549211,
         //                     44.4338, 67.422, 3.41148, 0.853488, 0.260836});
-        
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261210_ga_pred_less_target_density with bigger flock
-        
+                
         // Saved best FP values from run 20261210_ga_pred_less_target_density
         // (Nice abstract motion, saved video, but not like a murmuration)
         // FlockParameters fp({68.7078, 90.9442, 55.0782, 46.7522, 67.9251,
@@ -1520,17 +1545,26 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
         //                     0.0570018, 13.6656, -0.394226, 0.444984, 63.5401,
         //                     80.5899, 3.11969, 0.566017, 0.121898});
         
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261211_ga_pred_td_0.0015 with bigger flock
-        
         // Saved best FP values from run 20261211_ga_pred_td_0.0015
         // ()
-        FlockParameters fp({66.73, 93.911, 62.4885, 55.7019, 66.1491, 49.9709,
-                            13.9145, 2.11626, 23.6356, 8.24991, -0.323028,
-                            -0.590274, 0.469693, 6.52342, 2.47771, 35.7125,
-                            1.37815, 39.7683, 0.861045, 0.968628, 0.816954,
-                            30.8908, 0.113022, 0.849148, 93.7658, 76.1535,
-                            3.92843, 0.607831, 0.482997});
+        // FlockParameters fp({66.73, 93.911, 62.4885, 55.7019, 66.1491, 49.9709,
+        //                     13.9145, 2.11626, 23.6356, 8.24991, -0.323028,
+        //                     -0.590274, 0.469693, 6.52342, 2.47771, 35.7125,
+        //                     1.37815, 39.7683, 0.861045, 0.968628, 0.816954,
+        //                     30.8908, 0.113022, 0.849148, 93.7658, 76.1535,
+        //                     3.92843, 0.607831, 0.482997});
+        
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261212_ga_pred_adj_centerMaxDist with bigger flock
+        
+        // Saved best FP values from run 20261212_ga_pred_adj_centerMaxDist
+        // (Good, non-boring motion, but basically a convoluted donut.)
+        FlockParameters fp({95.3816, 87.8488, 56.8968, 45.4682, 65.1395,
+                            25.5884, 81.928, 4.04849, 89.6485, 8.89295,
+                            -0.622659, -0.313289, 0.453982, 72.8575, 0.69983,
+                            17.6337, 1.76242, 78.716, 0.655245, 0.0993204,
+                            0.0441069, 13.2151, -0.217505, 0.174566, 35.3359,
+                            8.19993, 3.54844, 0.075581, 0.425731});
         
         // TODO visualize_previous_results_mode
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -788,15 +788,35 @@ public:
         return toward_plane;
     }
 
-    // Approximate neighborhood plane based on 3 nearest neighbors (triangle).
+    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
+    // TODO 20261214 try blending two planes
+    
+//    // Approximate neighborhood plane based on 3 nearest neighbors (triangle).
+//    shape::Plane approximateNeighborPlane() const
+//    {
+//        // Construct Plane from positions of three nearest neighbors.
+//        return shape::Plane(nearestNeighbors().at(0)->position(),
+//                            nearestNeighbors().at(1)->position(),
+//                            nearestNeighbors().at(2)->position());
+//    }
+  
+    // Approximate neighborhood plane based on 6 nearest neighbors (2 triangles)
     shape::Plane approximateNeighborPlane() const
     {
         // Construct Plane from positions of three nearest neighbors.
-        return shape::Plane(nearestNeighbors().at(0)->position(),
-                            nearestNeighbors().at(1)->position(),
-                            nearestNeighbors().at(2)->position());
+        shape::Plane p1(nearestNeighbors().at(0)->position(),
+                        nearestNeighbors().at(1)->position(),
+                        nearestNeighbors().at(2)->position());
+        shape::Plane p2(nearestNeighbors().at(3)->position(),
+                        nearestNeighbors().at(4)->position(),
+                        nearestNeighbors().at(5)->position());
+        
+        return shape::Plane((p1.normal + p2.normal).normalize(),
+                            (p1.center + p2.center) / 2);
     }
-    
+
+    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
+
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     // TODO 20261207 add explicit control over caching in PointCloudDensity
     

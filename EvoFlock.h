@@ -32,8 +32,8 @@ namespace EvoFlock
 {
 
 // No evo. Replay previous results in visualizePreviouslyLoggedFlockParameters.
-//inline static bool visualize_previous_results_mode = false;
-inline static bool visualize_previous_results_mode = true;
+inline static bool visualize_previous_results_mode = false;
+//inline static bool visualize_previous_results_mode = true;
 
 
 // Accessors for global RS (RandomSequence) for all of EvoFlock
@@ -290,13 +290,29 @@ void runOneFlockEvolution()
         //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
         // TODO 20261213 WIP adding EF::use_manifold_objective
 //        use_curvature_objective = true;
+        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
+        // TODO 20261214 reinstate curvature and anti_donut objective.
+//        use_curvature_objective = false;
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261214 no curvature or anti_donut obj, use 2 tri manifold.
+//        use_curvature_objective = true;
         use_curvature_objective = false;
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
         //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
         //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
         use_alignment_objective = false;
         use_cluster_objective   = false;
         use_centroid_objective  = false;
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261214 try turning off use_density_objective
+//        use_density_objective   = true;
+        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
+        // TODO 20261215 last run started excellent, then fell into dense tube.
+//        use_density_objective   = false;
         use_density_objective   = true;
+        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         use_isolation_objective = true;
         //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
         // TODO 20261130 WIP on new "local_centroid" for predator_mode.
@@ -308,7 +324,19 @@ void runOneFlockEvolution()
         //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
         // TODO 20261213 WIP adding EF::use_manifold_objective
 //        use_anti_donut_objective  = true;
-        use_anti_donut_objective  = false;
+        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
+        // TODO 20261214 reinstate curvature and anti_donut objective.
+//        use_anti_donut_objective  = false;
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261214 no curvature or anti_donut obj, use 2 tri manifold.
+//        use_anti_donut_objective  = true;
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+        // TODO 20261214 add back anti_donut objective
+//        use_anti_donut_objective  = false;
+        use_anti_donut_objective  = true;
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
         //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
         //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
         
@@ -1563,18 +1591,37 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
         //                     0.0441069, 13.2151, -0.217505, 0.174566, 35.3359,
         //                     8.19993, 3.54844, 0.075581, 0.425731});
         
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO xxx with bigger flock
-        
-        // Saved best FP values from run xxx
+        // Saved best FP values from run 20261213_ga_pred_add_manifold_obj
         // (Good. Looks organic and interesting. Perhaps a little too curvy.
         // Broad groups, less stringy lines, as manifold obj was intended.)
-        FlockParameters fp({49.4416, 95.8275, 95.8029, 67.5935, 70.5188,
-                            13.1591, 54.6, 3.04848, 61.4131, 6.87777,
-                            -0.17555, -0.622326, 0.499668, 49.3337, 5.08667,
-                            13.5813, 1.92135, 60.6321, 0.186782, 0.219856,
-                            0.888574, 17.3627, -0.246495, 0.208866, 26.3388,
-                            11.085, 3.87692, 0.305222, 0.862879});
+        // FlockParameters fp({49.4416, 95.8275, 95.8029, 67.5935, 70.5188,
+        //                     13.1591, 54.6, 3.04848, 61.4131, 6.87777,
+        //                     -0.17555, -0.622326, 0.499668, 49.3337, 5.08667,
+        //                     13.5813, 1.92135, 60.6321, 0.186782, 0.219856,
+        //                     0.888574, 17.3627, -0.246495, 0.208866, 26.3388,
+        //                     11.085, 3.87692, 0.305222, 0.862879});
+        
+        // Saved best FP values from run 20261214_ga_pred_add_back_antidonut
+        // (Nice break-up inot flocklets at the beginning, but seems to settle
+        //  into a dense knot of donut/tube like rotation.)
+        // FlockParameters fp({89.8428, 93.2915, 92.8777, 92.5668, 41.9192,
+        //                     37.4888, 88.6178, 2.9371, 13.7569, 27.7625,
+        //                     -0.18121, -0.9929, 0.3964, 85.2719, 8.91487,
+        //                     12.252, 1.83186, 8.9986, 0.90754, 0.722309,
+        //                     0.302286, 16.2068, -0.296842, 0.665739, 54.0923,
+        //                     7.42104, 3.90137, 0.73794, 0.590263});
+        
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261215_ga_pred_change_density with bigger flock
+        
+        // Saved best FP values from run 20261215_ga_pred_change_density
+        // (Not bad, very inentive, but lots of snakes, no globs.)
+        FlockParameters fp({99.9064, 92.6898, 77.8941, 69.1954, 61.6441,
+                            20.0677, 25.241, 2.65288, 24.1594, 41.8865,
+                            -0.409912, -0.794474, 0.290775, 71.7361, 4.16755,
+                            18.6281, 1.90853, 18.7114, 0.504379, 0.0403945,
+                            0.525629, 11.3627, 0.323375, 0.384642, 27.2154,
+                            8.74142, 3.75742, 0.799148, 0.0557174});
         
         // TODO visualize_previous_results_mode
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

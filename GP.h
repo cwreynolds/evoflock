@@ -63,32 +63,11 @@ inline VecOfStrings mof_names()
     if (EF::use_alignment_objective) { strings.push_back("alignment"); }
     if (EF::use_cluster_objective)   { strings.push_back("cluster"); }
     if (EF::use_centroid_objective)  { strings.push_back("centroid"); }
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-    // TODO 20261125 new, more formal, density objective for predator_mode
     if (EF::use_density_objective)   { strings.push_back("density"); }
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-    
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    // TODO 20261127 WIP on "isolated boid" for predator_mode
     if (EF::use_isolation_objective) { strings.push_back("isolation"); }
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-    // TODO 20261130 WIP on new "local_centroid" for predator_mode.
     if (EF::use_local_centroid_objective) { strings.push_back("centroid"); }
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-    // TODO 20261209 WIP on new "anti donut" for predator_mode.
-    if (EF::use_anti_donut_objective) { strings.push_back("anti-donut"); }
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-
-    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-    // TODO 20261213 WIP adding EF::use_manifold_objective
-//    inline static bool use_manifold_objective = true;
-    if (EF::use_manifold_objective) { strings.push_back("manifold"); }
-    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-
+    if (EF::use_anti_donut_objective){ strings.push_back("anti-donut"); }
+    if (EF::use_manifold_objective)  { strings.push_back("manifold"); }
     return strings;
 }
 
@@ -106,34 +85,11 @@ inline MOF multiObjectiveFitnessOfFlock(const Flock& flock)
     if (EF::use_alignment_objective) { a(flock.alignmentScore()); }
     if (EF::use_cluster_objective)   { a(flock.clusterScore()); }
     if (EF::use_centroid_objective)  { a(flock.centroidScore()); }
-    
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-    // TODO 20261125 new, more formal, density objective for predator_mode
     if (EF::use_density_objective)   { a(flock.densityScore()); }
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    // TODO 20261127 WIP on "isolated boid" for predator_mode
     if (EF::use_isolation_objective) { a(flock.isolationScore()); }
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-    // TODO 20261130 WIP on new "local_centroid" for predator_mode.
     if (EF::use_local_centroid_objective) { a(flock.localCentroidScore()); }
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-    // TODO 20261209 WIP on new "anti donut" for predator_mode.
-    if (EF::use_anti_donut_objective) { a(flock.centroidAntiDonutScore()); }
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-
-    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-    // TODO 20261213 WIP adding EF::use_manifold_objective
-//    inline static bool use_manifold_objective = true;
-//    if (EF::use_manifold_objective) { strings.push_back("manifold"); }
-    if (EF::use_manifold_objective) { a(flock.centroidManifoldScore()); }
-    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-    
+    if (EF::use_anti_donut_objective){ a(flock.centroidAntiDonutScore()); }
+    if (EF::use_manifold_objective)  { a(flock.centroidManifoldScore()); }
     return MOF(o, mof_names());
 }
 
@@ -550,25 +506,15 @@ LazyPredator::FunctionSet static_ga_fs_ =
         { "Flock_Parameters" },
         { "Real_0_1",    0.0,   1.0, jiggle_scale },
         { "Real_0_10",   0.0,  10.0, jiggle_scale },
-        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-        // TODO 20261212 experiment with smaller range near high end
-//        { "Real_0_50",   0.0,  50.0, jiggle_scale },
-//        { "Real_20_40", 20.0,  40.0, jiggle_scale },
         { "Real_10_20", 10.0,  20.0, jiggle_scale },
-        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
         { "Real_0_100",  0.0, 100.0, jiggle_scale },
         { "Real_m1_p1", -1.0,  +1.0, jiggle_scale },
         { "Real_1_2",    1.0,   2.0, jiggle_scale },
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261202 fiddle with hyperparams pred_centroid
-//        { "Real_1_10",   1.0,  10.0, jiggle_scale },
         { "Real_1_4",   1.0,   4.0, jiggle_scale },
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     },
     {
         {
             // GP function name:
-//            "Run_Flock",
             "RunFlock",
 
             // Return type: a FlockParameters object.
@@ -598,27 +544,14 @@ LazyPredator::FunctionSet static_ga_fs_ =
                 {"Real_0_100",  "flyAwayMaxDist"},
                 {"Real_0_10",   "minTimeToCollide"},
                 
-                //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-                // TODO 20261212 experiment with smaller range near high end
-//                {"Real_0_50",   "centerMaxDist"},      // (old style murm)
-//                {"Real_20_40",  "centerMaxDist"},      // (old style murm)
                 {"Real_10_20",  "centerMaxDist"},      // (old style murm)
-                //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
                 {"Real_1_2",    "centerExponent"},     // (old style murm)
                 {"Real_0_100",  "centeringStrength"},  // (old style murm)
                 {"Real_0_1",    "centerInNess"},       // (old style murm)
                 {"Real_0_1",    "centerSlowing"},      // (old style murm)
                 {"Real_0_1",    "centerCentering"},    // (old style murm)
                 
-                //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-                // TODO 20261105 make centroid_max_distance_ an evolvable param
-                //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-                // TODO 20261212 experiment with smaller range near high end
-//                {"Real_0_50",   "murmMaxDistance"},
-//                {"Real_20_40",  "murmMaxDistance"},
                 {"Real_10_20",  "murmMaxDistance"},
-                //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-                //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 
                 //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
                 // TODO 20261106 make murmHeadingAway an evolvable param
@@ -641,22 +574,13 @@ LazyPredator::FunctionSet static_ga_fs_ =
                 {"Real_0_100", "murmManifoldStrength"},
                 //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
 
-                //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-                // TODO 20261112 add evolvable params for Boid::updateEstimatedCentroid()
-                //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                // TODO 20261202 fiddle with hyperparams pred_centroid
                 // murmCentroidSamples use nearest of this many samples
                 {"Real_1_4", "murmCentroidSamples"},
                 // murmCentroidSmooth smoothness for time series of centroids.
                 {"Real_0_1", "murmCentroidSmooth"},
-                //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
 
-                //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-                // TODO 20261115 add FP::murmCentroidBlend()
                 // murmCentroidBlend to blend flock centroid and per-boid estimate.
                 {"Real_0_1", "murmCentroidBlend"},
-                //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
 
                 //~~ ~~~ ~~ ~~~ ~~ ~~~ ~~ ~~~ ~~ ~~~ ~~ ~~~ ~~ ~~~ ~~ ~~~ ~~ ~~~
                 // ADD NEW PARAMETER HERE

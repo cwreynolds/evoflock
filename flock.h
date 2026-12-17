@@ -60,11 +60,8 @@ private:
     // Accumulator for separation score of each Boid on each simulation step.
     double separation_score_sum_ = 0;
     
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    // TODO 20261207 add explicit control over caching in PointCloudDensity
-    
+    // For measuring flock density.
     shape::PointCloudDensity flock_density_;
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 public:
 
@@ -157,43 +154,13 @@ public:
             draw().beginOneAnimatedFrame();
             for_all_boids([&](Boid* b){ b->draw_body();});
             selectedBoid()->drawAnnotationForBoidAndNeighbors();
-            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            // TODO 20260618 change initial position to be throughout centroid
-
+            
             if (EF::use_centroid_objective) { draw().addAnnotationAxes({}); }
-
-            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            
-            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-            // TODO 20261124 WIP EF::predator_mode
-
-
-            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            // TODO 20261216 keep axes even when other annotation is off
-
-//            if (EF::predator_mode) { draw().addAnnotationAxes({}); }
-
-            // TODO move this to Draw.h, a non-annotation version of axes.
-            
-            if (EF::predator_mode)
-            {
-                double length = 100;
-                Vec3 x(length, 0, 0);
-                Vec3 y(0, length, 0);
-                Vec3 z(0, 0, length);
-                double r = 0.05;
-                draw().addCylinderToAnimatedFrame(-x, x, Color::red(),   r);
-                draw().addCylinderToAnimatedFrame(-y, y, Color::green(), r);
-                draw().addCylinderToAnimatedFrame(-z, z, Color::blue(),  r);
-            }
-            
-            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-
-            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-            
+            if (EF::predator_mode) { draw().addAxes(); }
+                        
             draw().addAnnotationsToAnimatedFrame();
             draw().aimAgent() = *selectedBoid();
+            
             //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             // TODO 20260414 wip on behavior for EF::use_centroid_objective
 
@@ -244,16 +211,10 @@ public:
             }
             //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             
-            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-            // TODO 20261203 target_density: 0.0015 → 0.0007.
-
             if (EF::predator_mode)
             {
                 draw().cameraLookAt() = centroidOfCentroids();
             }
-            
-            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-
             draw().endOneAnimatedFrame();
             clock().sleepUntilEndOfFrame(afap ? 0 : step_duration);
             clock().measureFrameDuration(run_sim_this_frame);
@@ -434,17 +395,6 @@ public:
     }
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    // TODO 20261202 oops missed this when switching to predator_mode
-
-//    void initCentroidMaxDistance()
-//    {
-//        if (EF::murmuration_mode)
-//        {
-//            centroid_max_distance_ = fp().murmMaxDistance();
-//        }
-//    }
-
     void initCentroidMaxDistance()
     {
         if (EF::murmuration_mode or EF::predator_mode)
@@ -452,8 +402,6 @@ public:
             centroid_max_distance_ = fp().murmMaxDistance();
         }
     }
-
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     // Collect flock curvature stats
     double min_curvature_ = +std::numeric_limits<double>::infinity();
@@ -481,17 +429,11 @@ public:
         for_all_boids([&](Boid* b){ b->apply_next_steer(time_step);});
         enforceObsBoidConstraints();
         
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261207 add explicit control over caching in PointCloudDensity
-        //               needs redesign
-        
         if (EF::murmuration_mode or EF::predator_mode)
         {
             flock_density_.clear();
             for (auto b : boids()) { flock_density_.addPoint(b->position()); }
         }
-
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
         if (EF::use_separate_objective ) { recordSeparationScorePerStep(); }
         if (EF::use_speed_objective    ) { recordSpeedScorePerStep();      }
@@ -514,21 +456,11 @@ public:
         if (EF::use_local_centroid_objective) { recordLocalCentroidScorePerStep(); }
         //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
 
-        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-        // TODO 20261209 WIP on new "anti donut" for predator_mode.
         if (EF::use_anti_donut_objective) { recordAntiDonutScorePerStep(); }
-        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-        // TODO 20261213 WIP adding EF::use_manifold_objective
         if (EF::use_manifold_objective) { recordManifoldScorePerStep(); }
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
     }
 
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-    // TODO 20261209 WIP on new "anti donut" for predator_mode.
     void recordAntiDonutScorePerStep() { xxxTrackDonutHoleAxisChanges(); }
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
     void xxxTrackDonutHoleAxisChanges()
     {
@@ -679,11 +611,7 @@ public:
         {
             double distance = b->distanceToNearestNeighbor();
             double score = parameterToWeightWithRamps(distance, d, s);
-            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            // TODO 20261209 for isolation, try max dist to furthest neighbor.
-//            if (EF::murmuration_mode)
             if (EF::murmuration_mode or EF::predator_mode)
-            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             {
                 Vec3 nn_forward = b->nearestNeighbor().forward();
                 score *= util::clip01(Vec3::dot(b->forward(), nn_forward));
@@ -802,149 +730,20 @@ public:
     
     
     
-    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-    // TODO 20261213 WIP adding EF::use_manifold_objective
-    
     void recordManifoldScorePerStep()
     {
         for (auto boid : boids())
         {
             shape::Plane plane = boid->getNeighborPlane();
             double distance = plane.pointToSurfaceDistance(boid->position());
-            //~     ~     ~     ~     ~     ~     ~     ~     ~     ~     ~
-//            double max = 3; // TODO inline constant, in diameters
             double max = 6; // TODO inline constant, in diameters
-            //~     ~     ~     ~     ~     ~     ~     ~     ~     ~     ~
             double score = util::remap_interval_clip(distance, 0, max, 1, 0);
             sum_of_boid_manifold_score_ += score;
         }
     }
-    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
 
-    
-
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-    // TODO 20261102 wip flock density score.
-    
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    // TODO 20261205 WIP moving to shape::PointCloudDensity
-    
-    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-    // TODO 20261210 recordPerStepDensityScore() target density 0.0011 to 0.0020
-    
     double total_density_score_ = 0;
-
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-    // TODO 20261215 last run started excellent, then fell into dense tube.
-
-//        void recordPerStepDensityScore()
-//        {
-//            std::vector<double> densities = {0, 0.0020, 0.0030, 0.0055, 0.0065};
-//            std::vector<double> scores    = {0, 0,      1,      1,      0};
-//            if (EF::predator_mode)
-//            {
-//                //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-//                // TODO 20261210 try removing the "strength reduction" for pred_mode
-//
-//    //            double td = 0.0011;  // Center of target density range.
-//    //            double td = 0.0020;  // Center of target density range.
-//                //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//    //            double td = 0.0010;  // Center of target density range.
-//                double td = 0.0015;  // Center of target density range.
-//                //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//
-//                //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-//                densities = { 0, td * 0.6, td * 0.8, td * 1.2, td * 1.4 };
-//            }
-//            double density = flock_density_.density();
-//            double cubic_meter_per_boid = 1 / density;
-//            double score = parameterToWeightWithRamps(density, densities, scores);
-//
-//    //         if ((clock().frameCounter() % 100) == 99)
-//            if (clock().frameCounter() == 499)
-//            {
-//                std::cout << "    " << clock().frameCounter();
-//                std::cout << ": flock density = " << density;
-//                std::cout << "  m³ per boid = " << cubic_meter_per_boid;
-//                std::cout << "  score = " << score;
-//                std::cout << std::endl;
-//            }
-//
-//            //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-//            // TODO 20261210 try removing the "strength reduction" for pred_mode
-//
-//    //        // Score "strength" for predator_mode
-//    //        double s = 0.3;
-//    //        total_density_score_ += (EF::predator_mode ?
-//    //                                 util::remap_interval(score, 0, 1, 1 - s, 1) :
-//    //                                 score);
-//
-//            total_density_score_ += score;
-//
-//            //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-//        }
-
     
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    // TODO 20261216 refactor recordPerStepDensityScore() for pred_mode
-    
-//        void recordPerStepDensityScore()
-//        {
-//            std::vector<double> densities = {0, 0.0020, 0.0030, 0.0055, 0.0065};
-//            std::vector<double> scores    = {0, 0,      1,      1,      0};
-//            if (EF::predator_mode)
-//            {
-//    //                //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-//    //                // TODO 20261210 try removing the "strength reduction" for pred_mode
-//    //
-//    //    //            double td = 0.0011;  // Center of target density range.
-//    //    //            double td = 0.0020;  // Center of target density range.
-//    //                //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//    //    //            double td = 0.0010;  // Center of target density range.
-//    //                double td = 0.0015;  // Center of target density range.
-//    //                //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//    //
-//    //                //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-//    //                densities = { 0, td * 0.6, td * 0.8, td * 1.2, td * 1.4 };
-//
-//
-//    //        if (EF::predator_mode)
-//    //        {
-//                // TODO 20261215 last run started excellent, then fell into dense tube.
-//                // 499: flock density = 0.00776188  m³ per boid = 128.835  score = 0
-//
-//    //            double td = 0.0015;  // Center of target density range.
-//    //            densities = { 0, td * 0.6, td * 0.8, td * 1.2, td * 1.4 };
-//
-//                // densities = {0, 0.0020, 0.0030, 0.0055, 0.0065};
-//
-//    //            densities =    {0, 0.0005, 0.0006, 0.0040, 0.005 };
-//    //            // scores    = {0, 0,      1,      1,      0};
-//
-//                densities =    {0, 0.0009, 0.0010, 0.0050, 0.0060 };
-//                // scores    = {0, 0,      1,      1,      0};
-//
-//
-//
-//            }
-//            double density = flock_density_.density();
-//            double cubic_meter_per_boid = 1 / density;
-//            double score = parameterToWeightWithRamps(density, densities, scores);
-//
-//    //         if ((clock().frameCounter() % 100) == 99)
-//    //        if (clock().frameCounter() == 499)
-//            if ((clock().frameCounter() % 200) == 99)
-//            {
-//                std::cout << "    " << clock().frameCounter();
-//                std::cout << ": flock density = " << density;
-//                std::cout << "  m³ per boid = " << cubic_meter_per_boid;
-//                std::cout << "  score = " << score;
-//                std::cout << std::endl;
-//            }
-//
-//            total_density_score_ += score;
-//        }
-
     void recordPerStepDensityScore()
     {
         double score = 0;
@@ -952,7 +751,6 @@ public:
         if (EF::predator_mode)
         {
             double max_density = 0.0050;
-//          double min_density = 0.0010;
             double min_density = 0.0007;
             if (util::between(density, min_density, max_density)) { score = 1; }
         }
@@ -975,11 +773,7 @@ public:
         }
     }
 
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-
-    //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
 
     
     double densityScore() const
@@ -987,15 +781,12 @@ public:
         return total_density_score_ / max_simulation_steps();
     }
 
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
 
     // Needs refactoring, combines the (now) three objectives for murmuration.
     double centroidScore() const
     {
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261207 add explicit control over caching in PointCloudDensity
+        // TODO 20261207 add for sanity check.
         assert(EF::murmuration_mode);
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -1070,150 +861,6 @@ public:
         return sum_of_centroid_distance_score_ / boidStepPerSim();
     }
 
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    // TODO 20261011 replace Flock::centroid() with Flock::centroidOfCentroids()
-
-//        double perBoidCentroidDistanceScore(Boid* boid) const
-//        {
-//            double distance = (boid->position() - centroid()).length();
-//            double max = centroidMaxDistance();
-//    //        return util::remap_interval_clip(distance, max * 0.3, max, 1, 0.3);
-//            return (distance < max) ? 1 : 0;
-//        }
-
-    //~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~
-    // TODO 20261015 blend per_boid_centroid with centroidOfCentroids()
-
-//        double perBoidCentroidDistanceScore(Boid* boid) const
-//        {
-//    //        double distance = (boid->position() - centroid()).length();
-//            double distance = (boid->position() - boid->centroid()).length();
-//            double max = centroidMaxDistance();
-//            return (distance < max) ? 1 : 0;
-//        }
-
-    
-    //~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~
-    // TODO 20261016 change centroid weighting from 0.3 to 0.7
-    
-//        double perBoidCentroidDistanceScore(Boid* boid) const
-//        {
-//    //        double distance = (boid->position() - boid->centroid()).length();
-//            Vec3 center = util::interpolate(0.3,
-//                                            boid->centroid(),
-//                                            centroidOfCentroids());
-//            double distance = (boid->position() - center).length();
-//    //        double max = centroidMaxDistance();
-//    //        return (distance < max) ? 1 : 0;
-//            return (distance < centroidMaxDistance()) ? 1 : 0;
-//        }
-
-    
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    // TODO 20261017 tweaks to centroid_blend and max_dist scale.
-
-//        double perBoidCentroidDistanceScore(Boid* boid) const
-//        {
-//
-//
-//
-//
-//
-//    //        Vec3 center = util::interpolate(0.3,
-//            Vec3 center = util::interpolate(0.7,
-//                                            boid->centroid(),
-//                                            centroidOfCentroids());
-//
-//            //~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~
-//            // TODO 20261016 change centroid weighting from 0.3 to 0.7
-//
-//            if (boid == selectedBoid())
-//            {
-//                Vec3 bp = boid->position();
-//                draw().addAnnotationLine(bp, center, Color::cyan(), 0.05);
-//                draw().addAnnotationLine(bp, centroidOfCentroids(), Color::blue(), 0.05);
-//            }
-//            //~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~
-//
-//
-//            double distance = (boid->position() - center).length();
-//            return (distance < centroidMaxDistance()) ? 1 : 0;
-//        }
-
-    
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-    // TODO 20261115 add FP::murmCentroidBlend()
-
-//        double perBoidCentroidDistanceScore(Boid* boid) const
-//        {
-//    //    //        Vec3 center = util::interpolate(0.3,
-//    //            Vec3 center = util::interpolate(0.7,
-//    //                                            boid->centroid(),
-//    //                                            centroidOfCentroids());
-//
-//            // TODO 20261017 should be subject evolutionary optimization.
-//    //        double centroid_blend = 0.3;
-//    //        double centroid_blend = 0.7;
-//            double centroid_blend = 0.6;
-//            Vec3 center = util::interpolate(centroid_blend,
-//                                            boid->centroid(),
-//                                            centroidOfCentroids());
-//
-//            //~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~
-//            // TODO 20261016 change centroid weighting from 0.3 to 0.7
-//
-//            if (boid == selectedBoid())
-//            {
-//                Vec3 bp = boid->position();
-//                draw().addAnnotationLine(bp, center, Color::cyan(), 0.05);
-//                draw().addAnnotationLine(bp, centroidOfCentroids(), Color::blue(), 0.05);
-//            }
-//            //~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~
-//
-//
-//            double distance = (boid->position() - center).length();
-//            return (distance < centroidMaxDistance()) ? 1 : 0;
-//        }
-    
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    // TODO 20261202 cleanup as part of predator mode
-
-//        double perBoidCentroidDistanceScore(Boid* boid) const
-//        {
-//    //        // TODO 20261017 should be subject evolutionary optimization.
-//    //        double centroid_blend = 0.6;
-//    //        Vec3 center = util::interpolate(centroid_blend,
-//    //                                        boid->centroid(),
-//    //                                        centroidOfCentroids());
-//
-//            // Blend between flock centroid and per-boid estimated centroid.
-//            Vec3 center = util::interpolate(fp().murmCentroidBlend(),
-//                                            boid->centroid(),
-//                                            centroidOfCentroids());
-//
-//            //~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~
-//            // TODO 20261016 change centroid weighting from 0.3 to 0.7
-//    //        if (boid == selectedBoid())
-//
-//            if ((boid == selectedBoid()) and
-//                EF::murmuration_mode and
-//                EF::per_boid_centroid_mode)
-//
-//            {
-//    //            Vec3 bp = boid->position();
-//    //            draw().addAnnotationLine(bp, center, Color::cyan(), 0.05);
-//    //            draw().addAnnotationLine(bp, centroidOfCentroids(), Color::blue(), 0.05);
-//    //            draw().addAnnotationLine(bp, boid->centroid(), Color::black(), 0.05);
-//                boid->annotationLineToPoint(center, Color::cyan(), 0.05);
-//                boid->annotationLineToPoint(centroidOfCentroids(), Color::blue(), 0.05);
-//                boid->annotationLineToPoint(boid->centroid(), Color::black(), 0.05);
-//            }
-//            //~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~
-//
-//            double distance = (boid->position() - center).length();
-//            return (distance < centroidMaxDistance()) ? 1 : 0;
-//        }
-
     double perBoidCentroidDistanceScore(Boid* boid) const
     {
         // Blend between flock centroid and per-boid estimated centroid.
@@ -1221,39 +868,20 @@ public:
                                         boid->centroid(),
                                         centroidOfCentroids());
         
-        // TODO 20261202 cleanup as part of predator mode
-//        if ((boid == selectedBoid()) and
-//            EF::murmuration_mode and
-//            EF::per_boid_centroid_mode)
         if ((boid == selectedBoid()) and
             ((EF::murmuration_mode and
               EF::per_boid_centroid_mode) or
              EF::predator_mode))
         {
-//            double r = 0.05;
             double r = 0.2;
             boid->annotationLineToPoint(center, Color::cyan(), r);
             boid->annotationLineToPoint(centroidOfCentroids(), Color::blue(), r);
             boid->annotationLineToPoint(boid->centroid(), Color::black(), r);
-            
-//            debugPrint(centroidMaxDistance())
         }
         
         double distance = (boid->position() - center).length();
         return (distance < centroidMaxDistance()) ? 1 : 0;
     }
-
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    //~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~
-
-    //~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~   ~~
-
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 
     double centroidAntiDonutScore() const
     {
@@ -1296,11 +924,7 @@ public:
         double score = 0;
         double average_curvature = sum_curvature_ / boidStepPerSim();
         double max_penalty = 0.2;
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-        // TODO 20261210 curvature limiter (less is better) for pred OR murm.
-//        if (EF::murmuration_mode)
         if (EF::murmuration_mode or EF::predator_mode)
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
         {
             //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
             // TODO 20261120 oops that version was always either 0.8 or 1.0
@@ -1441,196 +1065,15 @@ public:
     }
     
     
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    // TODO 20261127 WIP on "isolated boid" for predator_mode
-    
-    // TODO I was also thinking about a neighborhood density metric:
-    //      find a bounding sphere for the 7 neighbors and return its density.
-
     double total_isolated_score_ = 0;
-
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    // TODO 20261207 add explicit control over caching in PointCloudDensity
-
-//        void recordIsolationScorePerStep()
-//        {
-//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//            // TODO 20261128 decrease isolation_threshold from 10 to 5.
-//    //        double isolation_threshold = 10;  // QQQ raw inline constant !!!
-//
-//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//            // TODO 20261202 fiddle with hyperparams pred_centroid
-//
-//    //        double isolation_threshold = 5;  // QQQ raw inline constant !!!
-//
-//            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//            // TODO 20261203 isolation_threshold 3→4, isolationScore exponent 5→3.
-//    //        double isolation_threshold = 3;  // QQQ raw inline constant !!!
-//            double isolation_threshold = 4;  // QQQ raw inline constant !!!
-//            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//
-//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//
-//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//            for (auto boid : boids())
-//            {
-//                Vec3 nnp = boid->nearestNeighbor().position();
-//                double nnd = (boid->position() - nnp).length();
-//                if (nnd > isolation_threshold) { total_isolated_score_++; }
-//                if (nnd > isolation_threshold)
-//                {
-//                    draw().addAnnotationLine(nnp, boid->position(), Color(0.5));
-//                }
-//            }
-//        }
-    
-//        void recordIsolationScorePerStep()
-//        {
-//            bool try_local_density_metric = true;
-//
-//    //        if (try_local_density_metric)
-//    //        {
-//    //
-//    //        }
-//    //        else
-//            {
-//                // XXX previous "isolated if "
-//                double isolation_threshold = 4;  // QQQ raw inline constant !!!
-//                for (auto boid : boids())
-//                {
-//    //                Vec3 nnp = boid->nearestNeighbor().position();
-//    //                double nnd = (boid->position() - nnp).length();
-//
-//                    double nnd = boid->distanceToNearestNeighbor();
-//
-//
-//
-//                    if (nnd > isolation_threshold) { total_isolated_score_++; }
-//                    if (nnd > isolation_threshold)
-//                    {
-//                        Vec3 nnp = boid->nearestNeighbor().position();
-//                        draw().addAnnotationLine(nnp, boid->position(), Color(0.5));
-//                    }
-//                }
-//            }
-//        }
-
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-    // TODO 20261208 fix bug with caching, add accessor for radius().
-
-//        void recordIsolationScorePerStep()
-//        {
-//            bool try_local_density_metric = true;
-//
-//            if (try_local_density_metric)
-//            {
-//                for (auto boid : boids())
-//                {
-//    //                double min_density = 0.0005;  // QQQ raw inline constant !!!
-//    //                double min_density = 0.0002;  // QQQ raw inline constant !!!
-//    //                                              // target density is 0.0011
-//    //                double min_density = 0.0004;  // QQQ raw inline constant !!!
-//    //                                              // target density is 0.0011
-//    //                double min_density = 0.0007;  // QQQ raw inline constant !!!
-//    //                                              // target density is 0.0011
-//                    double min_density = 0.0022;  // QQQ raw inline constant !!!
-//                                                  // target density is 0.0011
-//                    double local_density = boid->localDensity();
-//                    if (local_density < min_density) { total_isolated_score_++; }
-//                    if (local_density < min_density)
-//                    {
-//                        boid->annotationLineToPoint({}, Color(0.5), 0.05);
-//                    }
-//                }
-//            }
-//            else
-//            {
-//                // XXX previous "isolated if distance to nearerst neighbor too big"
-//                for (auto boid : boids())
-//                {
-//                    double isolation_threshold = 4;  // QQQ raw inline constant !!!
-//                    double nnd = boid->distanceToNearestNeighbor();
-//                    if (nnd > isolation_threshold) { total_isolated_score_++; }
-//                    if (nnd > isolation_threshold)
-//                    {
-//                        Vec3 nnp = boid->nearestNeighbor().position();
-//                        draw().addAnnotationLine(nnp, boid->position(), Color(0.5));
-//                    }
-//                }
-//            }
-//        }
-    
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    // TODO 20261209 for isolation, try max dist to furthest neighbor.
-    
-//        void recordIsolationScorePerStep()
-//        {
-//            bool try_local_density_metric = true;
-//
-//            if (try_local_density_metric)
-//            {
-//                for (auto boid : boids())
-//                {
-//                    // TODO maybe this should look not at density, but at distance
-//                    // to n7, the furthest neighbor, as in the "isolated if distance
-//                    // to nearest neighbor too big" version
-//
-//
-//    //                double min_density = 0.0022;  // QQQ raw inline constant !!!
-//    //                                              // target density is 0.0011
-//    //                double min_density = 0.0080;  // QQQ raw inline constant !!!
-//    //                                              // target density is 0.0011
-//    //                double min_density = 0.0050;  // QQQ raw inline constant !!!
-//    //                                              // target density is 0.0011
-//                    double min_density = 0.0065;  // QQQ raw inline constant !!!
-//                                                  // target density is 0.0011
-//                    double local_density = boid->localDensity();
-//                    if (local_density < min_density) { total_isolated_score_++; }
-//                    if (local_density < min_density)
-//                    {
-//    //                    boid->annotationLineToPoint({}, Color(0.5), 0.05);
-//
-//                        Vec3 n7 = boid->nearestNeighbors().back()->position();
-//                        boid->annotationLineToPoint(n7, Color::orange(), 0.05);
-//                    }
-//                }
-//            }
-//            else
-//            {
-//                // XXX previous "isolated if distance to nearest neighbor too big"
-//                for (auto boid : boids())
-//                {
-//                    double isolation_threshold = 4;  // QQQ raw inline constant !!!
-//                    double nnd = boid->distanceToNearestNeighbor();
-//                    if (nnd > isolation_threshold) { total_isolated_score_++; }
-//                    if (nnd > isolation_threshold)
-//                    {
-//                        Vec3 nnp = boid->nearestNeighbor().position();
-//                        draw().addAnnotationLine(nnp, boid->position(), Color(0.5));
-//                    }
-//                }
-//            }
-//        }
 
     void recordIsolationScorePerStep()
     {
-//        bool try_local_density_metric = true;
-//        if (try_local_density_metric)
         bool try_n7_dist_metric = true;
         if (try_n7_dist_metric)
         {
             for (auto boid : boids())
             {
-//                double min_density = 0.0065;  // QQQ raw inline constant !!!
-//                                              // target density is 0.0011
-//                double local_density = boid->localDensity();
-//                if (local_density < min_density) { total_isolated_score_++; }
-//                if (local_density < min_density)
-//                {
-//                    Vec3 n7 = boid->nearestNeighbors().back()->position();
-//                    boid->annotationLineToPoint(n7, Color::orange(), 0.05);
-//                }
-                
                 // Max allowable distance to furthest neighbor ("n7").
                 double max_distance = 10;  // QQQ raw inline constant !!!
                 // Position of furthest neighbor.
@@ -1662,56 +1105,17 @@ public:
         }
     }
 
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-//    double isolationScore() const
-//    {
-//        return 1 - (total_isolated_score_ / boidStepPerSim());
-//    }
-    
     double isolationScore() const
     {
         double fraction_bad = total_isolated_score_ / boidStepPerSim();
         double fraction_good = 1 - fraction_bad;
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261128 decrease exponent in isolationScore().
-        
-//        return std::pow(fraction_good, 10);
-
-//        double exponent = 10;
-        
-        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-        // TODO 20261203 isolation_threshold 3→4, isolationScore exponent 5→3.
-
-//        double exponent = 5;
         double exponent = 3;
         return std::pow(fraction_good, exponent);
-
-        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     }
 
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-
-    
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-    // TODO 20261130 WIP on new "local_centroid" for predator_mode.
-    
-    //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-    // TODO 20261201 more WIP on "local_centroid" for predator_mode.
-
-//    void recordLocalCentroidScorePerStep()
-//    {
-//        std::cout << "recordLocalCentroidScorePerStep()" << std::endl;
-//    }
-  
     // Sum up weighted scores for every boid-step.
     double sum_of_local_centroid_score_ = 0;
 
-    
     void recordLocalCentroidScorePerStep()
     {
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1721,18 +1125,7 @@ public:
 
         // Update the per-boid estimated centroid.
         for (auto b : boids()) {b->updateEstimatedCentroid();}
-
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261207 add explicit control over caching in PointCloudDensity
-
-//        Vec3 sum_of_boid_positions;
-//        for (auto b : boids()) { sum_of_boid_positions += b->position(); }
-//        centroid_of_centroids_ = sum_of_boid_positions / boids().size();
-  
         centroid_of_centroids_ = flock_density_.centroid();
-
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
         for (auto b : boids())
         {
             sum_of_local_centroid_score_ += perBoidCentroidDistanceScore(b);
@@ -1744,9 +1137,6 @@ public:
         return sum_of_local_centroid_score_ / boidStepPerSim();
     }
     
-    //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
         
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

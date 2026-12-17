@@ -32,8 +32,8 @@ namespace EvoFlock
 {
 
 // No evo. Replay previous results in visualizePreviouslyLoggedFlockParameters.
-inline static bool visualize_previous_results_mode = false;
-//inline static bool visualize_previous_results_mode = true;
+//inline static bool visualize_previous_results_mode = false;
+inline static bool visualize_previous_results_mode = true;
 
 
 // Accessors for global RS (RandomSequence) for all of EvoFlock
@@ -74,15 +74,9 @@ inline static bool use_isolation_objective  = true;
 inline static bool use_local_centroid_objective  = true;
 //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
-//~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-// TODO 20261209 WIP on new "anti donut" for predator_mode.
 inline static bool use_anti_donut_objective  = true;
-//~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
-//~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-// TODO 20261213 WIP adding EF::use_manifold_objective
 inline static bool use_manifold_objective = true;
-//~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
 
 //~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~
 // TODO 20260428 move temp murmuration parameters to EF
@@ -262,88 +256,26 @@ void runOneFlockEvolution()
         use_alignment_objective = false;
         use_cluster_objective   = false;
         use_centroid_objective  = true;
-        use_density_objective   = false;  // ad hoc use in murmuration_mode
+        use_density_objective   = false;
         use_isolation_objective = false;
-        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-        // TODO 20261130 WIP on new "local_centroid" for predator_mode.
         use_local_centroid_objective = false;
-        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-        
-        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-        // TODO 20261209 WIP on new "anti donut" for predator_mode.
-        use_anti_donut_objective  = false;
-        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-        
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-        // TODO 20261213 WIP adding EF::use_manifold_objective
-        use_manifold_objective = false;
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        use_anti_donut_objective= false;
+        use_manifold_objective  = false;
     }
     else if (predator_mode)
     {
         use_avoid_objective     = true;
         use_separate_objective  = true;
         use_speed_objective     = true;
-        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-        // TODO 20261210 try with curvature limiter (less is better)
-//        use_curvature_objective = false;
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-        // TODO 20261213 WIP adding EF::use_manifold_objective
-//        use_curvature_objective = true;
-        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-        // TODO 20261214 reinstate curvature and anti_donut objective.
-//        use_curvature_objective = false;
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261214 no curvature or anti_donut obj, use 2 tri manifold.
-//        use_curvature_objective = true;
         use_curvature_objective = false;
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
         use_alignment_objective = false;
         use_cluster_objective   = false;
         use_centroid_objective  = false;
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261214 try turning off use_density_objective
-//        use_density_objective   = true;
-        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-        // TODO 20261215 last run started excellent, then fell into dense tube.
-//        use_density_objective   = false;
         use_density_objective   = true;
-        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         use_isolation_objective = true;
-        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-        // TODO 20261130 WIP on new "local_centroid" for predator_mode.
         use_local_centroid_objective = true;
-        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-        
-        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-        // TODO 20261209 WIP on new "anti donut" for predator_mode.
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-        // TODO 20261213 WIP adding EF::use_manifold_objective
-//        use_anti_donut_objective  = true;
-        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-        // TODO 20261214 reinstate curvature and anti_donut objective.
-//        use_anti_donut_objective  = false;
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261214 no curvature or anti_donut obj, use 2 tri manifold.
-//        use_anti_donut_objective  = true;
-        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-        // TODO 20261214 add back anti_donut objective
-//        use_anti_donut_objective  = false;
-        use_anti_donut_objective  = true;
-        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-        
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-        // TODO 20261213 WIP adding EF::use_manifold_objective
-        use_manifold_objective = true;
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        use_anti_donut_objective = true;
+        use_manifold_objective   = true;
     }
     else
     {
@@ -356,20 +288,9 @@ void runOneFlockEvolution()
         use_centroid_objective  = false;
         use_density_objective   = false;
         use_isolation_objective = false;
-        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-        // TODO 20261130 WIP on new "local_centroid" for predator_mode.
         use_local_centroid_objective = false;
-        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-
-        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-        // TODO 20261209 WIP on new "anti donut" for predator_mode.
-        use_anti_donut_objective  = false;
-        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-        // TODO 20261213 WIP adding EF::use_manifold_objective
-        use_manifold_objective = false;
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        use_anti_donut_objective= false;
+        use_manifold_objective  = false;
     }
 
     debugPrint(murmuration_mode);
@@ -1620,17 +1541,26 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
         //                     0.525629, 11.3627, 0.323375, 0.384642, 27.2154,
         //                     8.74142, 3.75742, 0.799148, 0.0557174});
         
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261215_ga_pred_lo_0010_hi_0050 with bigger flock
-        
         // Saved best FP values from run 20261215_ga_pred_lo_0010_hi_0050
+        // (Pretty good, a little clumpy.)
+        // FlockParameters fp({79.294, 89.471, 69.0882, 59.3804, 64.3483,
+        //                     13.8711, 94.7648, 2.83706, 13.1468, 75.1658,
+        //                     -0.320443, -0.762162, 0.616513, 37.8516, 3.05825,
+        //                     18.7829, 1.68297, 42.1566, 0.955733, 0.692868,
+        //                     0.846656, 16.4705, -0.436245, 0.236636, 43.9569,
+        //                     8.28781, 2.43434, 0.334978, 0.950776});
+        
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261216_ga_pred_lo_0007_hi_0050 with bigger flock
+        
+        // Saved best FP values from run 20261216_ga_pred_lo_0007_hi_0050
         // ()
-        FlockParameters fp({79.294, 89.471, 69.0882, 59.3804, 64.3483,
-                            13.8711, 94.7648, 2.83706, 13.1468, 75.1658,
-                            -0.320443, -0.762162, 0.616513, 37.8516, 3.05825,
-                            18.7829, 1.68297, 42.1566, 0.955733, 0.692868,
-                            0.846656, 16.4705, -0.436245, 0.236636, 43.9569,
-                            8.28781, 2.43434, 0.334978, 0.950776});
+        FlockParameters fp({87.8465, 94.848, 62.804, 68.5307, 52.8142,
+                            90.7169, 65.3998, 3.02873, 98.2098, 57.2701,
+                            -0.379706, -0.847079, 0.625134, 34.3868, 5.99079,
+                            12.7317, 1.65501, 25.0688, 0.692646, 0.97256,
+                            0.749925, 12.034, -0.931091, 0.873936, 15.0504,
+                            12.4697, 2.03617, 0.556505, 0.147501});
 
         // TODO visualize_previous_results_mode
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

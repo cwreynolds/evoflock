@@ -274,6 +274,28 @@ public:
         }
     }
 
+    // Draw 3 axes aligned with global space with the given center.
+    void addAxes(Vec3 center,
+                 double length,
+                 double radius,
+                 const std::vector<Color>& colors)
+    {
+        assert(colors.size() == 3);
+        Vec3 x(length, 0, 0);
+        Vec3 y(0, length, 0);
+        Vec3 z(0, 0, length);
+        addCylinderToAnimatedFrame(center + x, center - x, colors.at(0), radius);
+        addCylinderToAnimatedFrame(center + y, center - y, colors.at(1), radius);
+        addCylinderToAnimatedFrame(center + z, center - z, colors.at(2), radius);
+    }
+    void addAxes(Vec3 center, double length)
+    {
+        addAxes(center, length, 0.05,
+                {Color::red(), Color::green(), Color::blue()});
+    }
+    void addAxes(Vec3 center) { addAxes(center, 100); }
+    void addAxes() { addAxes({}, 100); }
+
     // Clear all previous TriangleMesh objects from static scene.
     void clearStaticScene()
     {

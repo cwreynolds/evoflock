@@ -550,7 +550,17 @@ private:
                              // For visualizing previous results.
                              // (Bigger for murmurations.)
 //                             (EF::murmuration_mode ? 2000 : 1400) :
-                             (EF::murmuration_mode ? 1000 : 1400) :
+                             
+                             //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+                             // TODO 20261217 try running bigger playback flocks
+                             
+//                             (EF::murmuration_mode ? 1000 : 1400) :
+//                             (EF::murmuration_mode ? 1000 : 2000) :
+//                             (EF::murmuration_mode ? 1000 : 3000) :
+                             (EF::murmuration_mode ?
+                              1000 :
+                              (EF::predator_mode ? 3000 : 1400)) :
+                             //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
                              //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

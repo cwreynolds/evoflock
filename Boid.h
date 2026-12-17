@@ -450,8 +450,6 @@ public:
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         // TODO 20260414 wip on behavior for EF::use_centroid_objective
         // very ad hoc prototype
-        //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-        // TODO 20261201 more WIP on "local_centroid" for predator_mode.
 
         if (EF::use_centroid_objective)
         {
@@ -464,22 +462,14 @@ public:
         {
             combined_steering += steerTowardCentroid_v3();
         }
-        //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         
-        
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-        // TODO 20261213 WIP adding EF::use_manifold_objective
-
         if (EF::use_manifold_objective)
         {
-//            Vec3 stm = steerTowardManifold() * fp().murmManifoldStrength();
-//            combined_steering += stm;
             combined_steering += (steerTowardManifold() *
                                   fp().murmManifoldStrength());
         }
-        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
 
         saveAnnotation(s, a, c, ap, as, combined_steering);
         return combined_steering;
@@ -787,18 +777,6 @@ public:
         Vec3 toward_plane = (on_plane - position()).normalize();
         return toward_plane;
     }
-
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-    // TODO 20261214 try blending two planes
-    
-//    // Approximate neighborhood plane based on 3 nearest neighbors (triangle).
-//    shape::Plane approximateNeighborPlane() const
-//    {
-//        // Construct Plane from positions of three nearest neighbors.
-//        return shape::Plane(nearestNeighbors().at(0)->position(),
-//                            nearestNeighbors().at(1)->position(),
-//                            nearestNeighbors().at(2)->position());
-//    }
   
     // Approximate neighborhood plane based on 6 nearest neighbors (2 triangles)
     shape::Plane approximateNeighborPlane() const
@@ -814,11 +792,6 @@ public:
         return shape::Plane((p1.normal + p2.normal).normalize(),
                             (p1.center + p2.center) / 2);
     }
-
-    //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    // TODO 20261207 add explicit control over caching in PointCloudDensity
     
     double localDensity() const
     {
@@ -829,8 +802,6 @@ public:
         }
         return neighbor_density.density();
     }
-    
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     // Draw annotation from this Boid along a given offset vector.
     void annotationLineOffset(Vec3 offset, Color color, double radius)

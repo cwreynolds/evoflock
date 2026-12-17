@@ -669,16 +669,10 @@ public:
     void clearVisBestMode() { vis_best_mode_ = false; }
     
     // "A" command toggles drawing of annotation lines, etc.
+    bool enableAnnotation() const { return enable_annotation_; }
     void toggleAnnotation() { enable_annotation_ = not enable_annotation_; }
-    bool enableAnnotation() const
-    {
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20251109 draw annotation in static camera mode at least for now
-//        return enable_annotation_ and not isStaticCameraMode();
-        return enable_annotation_;
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    }
-    
+    void setEnableAnnotation(bool enable) { enable_annotation_ = enable; }
+
     // "W" command toggles "space-time worms".
     bool enable_worm_mode_ = false;
     bool getWormMode() const { return enable_worm_mode_; }

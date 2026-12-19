@@ -407,17 +407,65 @@ public:
     double min_curvature_ = +std::numeric_limits<double>::infinity();
     double max_curvature_ = -std::numeric_limits<double>::infinity();
     double sum_curvature_ = 0;
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    // TODO 20261218 try again to limit average path curvature to range.
+
+//    void collectCurvatureStats()
+//    {
+//        auto ccs = [&](Boid* b)
+//        {
+//            double c = b->getPathCurvature();
+//            min_curvature_ = std::min(c, min_curvature_);
+//            max_curvature_ = std::max(c, max_curvature_);
+//            sum_curvature_ += c;
+//        };
+//        for_all_boids(ccs);
+//    }
+  
     void collectCurvatureStats()
     {
-        auto ccs = [&](Boid* b)
+//        if (EF::murmuration_mode or EF::predator_mode)
+//            {
+//                double min_curve = 0.04;
+//                double max_curve = 0.07;
+//                double max_penalty = 0.2;
+//    //            double score = 0;
+//                for (Boid* boid : boids())
+//                {
+//                    double curve = boid->getPathCurvature();
+//    //                if (util::between(curve, min_curve, max_curve)) { score = 1; }
+//                    sum_curvature_ += (util::between(curve, min_curve, max_curve) ?
+//                                       1 :
+//                                       1 - max_penalty);
+//                }
+//    //            sum_curvature_ += score;
+//            }
+        if (EF::murmuration_mode or EF::predator_mode)
         {
-            double c = b->getPathCurvature();
-            min_curvature_ = std::min(c, min_curvature_);
-            max_curvature_ = std::max(c, max_curvature_);
-            sum_curvature_ += c;
-        };
-        for_all_boids(ccs);
+            double min_curve = 0.04;
+            double max_curve = 0.07;
+            double max_penalty = 0.2;
+            for (Boid* boid : boids())
+            {
+                double curve = boid->getPathCurvature();
+                bool curve_good = util::between(curve, min_curve, max_curve);
+                sum_curvature_ += curve_good ? 1 : 1 - max_penalty;
+            }
+        }
+        else
+        {
+            auto ccs = [&](Boid* b)
+            {
+                double c = b->getPathCurvature();
+                min_curvature_ = std::min(c, min_curvature_);
+                max_curvature_ = std::max(c, max_curvature_);
+                sum_curvature_ += c;
+            };
+            for_all_boids(ccs);
+        }
     }
+
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     // Fly each boid in flock for one simulation step. Consists of two sequential
     // steps to avoid artifacts from order of boids. First a "sense/plan" phase
@@ -934,22 +982,30 @@ public:
         double max_penalty = 0.2;
         if (EF::murmuration_mode or EF::predator_mode)
         {
+            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            // TODO 20261218 try again to limit average path curvature to range.
+
             //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
             // TODO 20261120 oops that version was always either 0.8 or 1.0
 //            double max_curvature = 0.5;  // 0.075 in previous too-curvy version
 //            score = average_curvature < max_curvature ? 1 : 1 - max_penalty;
 
-            // Objective to LIMIT curvature: go as straight as is possible.
-            score =  util::remap_interval_clip(average_curvature,
-                                               //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                                               // TODO 20261218 try again to
-                                               // limit average path curature.
-//                                               0.05, 0.09,
-                                               0.04, 0.07,
-                                               //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                                               1, 1 - max_penalty);
+//                // Objective to LIMIT curvature: go as straight as is possible.
+//                score =  util::remap_interval_clip(average_curvature,
+//    //                                               0.05, 0.09,
+//                                                   0.04, 0.07,
+//                                                   1, 1 - max_penalty);
+
+            
+            
+            
+            score = average_curvature;
+
+//            debugPrint(score);
 
             //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
+
+            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         }
         else
         {

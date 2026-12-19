@@ -32,8 +32,8 @@ namespace EvoFlock
 {
 
 // No evo. Replay previous results in visualizePreviouslyLoggedFlockParameters.
-//inline static bool visualize_previous_results_mode = false;
-inline static bool visualize_previous_results_mode = true;
+inline static bool visualize_previous_results_mode = false;
+//inline static bool visualize_previous_results_mode = true;
 
 
 // Accessors for global RS (RandomSequence) for all of EvoFlock
@@ -267,7 +267,11 @@ void runOneFlockEvolution()
         use_avoid_objective     = true;
         use_separate_objective  = true;
         use_speed_objective     = true;
-        use_curvature_objective = false;
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261218 try again to limit average path curaature.
+//        use_curvature_objective = false;
+        use_curvature_objective = true;
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         use_alignment_objective = false;
         use_cluster_objective   = false;
         use_centroid_objective  = false;
@@ -1550,18 +1554,36 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
         //                     0.846656, 16.4705, -0.436245, 0.236636, 43.9569,
         //                     8.28781, 2.43434, 0.334978, 0.950776});
         
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261216_ga_pred_lo_0007_hi_0050 with bigger flock
-        
         // Saved best FP values from run 20261216_ga_pred_lo_0007_hi_0050
-        // ()
-        FlockParameters fp({87.8465, 94.848, 62.804, 68.5307, 52.8142,
-                            90.7169, 65.3998, 3.02873, 98.2098, 57.2701,
-                            -0.379706, -0.847079, 0.625134, 34.3868, 5.99079,
-                            12.7317, 1.65501, 25.0688, 0.692646, 0.97256,
-                            0.749925, 12.034, -0.931091, 0.873936, 15.0504,
-                            12.4697, 2.03617, 0.556505, 0.147501});
+        // (Too dense in playback with 3000 bpf.)
+        // FlockParameters fp({87.8465, 94.848, 62.804, 68.5307, 52.8142,
+        //                     90.7169, 65.3998, 3.02873, 98.2098, 57.2701,
+        //                     -0.379706, -0.847079, 0.625134, 34.3868, 5.99079,
+        //                     12.7317, 1.65501, 25.0688, 0.692646, 0.97256,
+        //                     0.749925, 12.034, -0.931091, 0.873936, 15.0504,
+        //                     12.4697, 2.03617, 0.556505, 0.147501});
 
+        // Saved best FP values from run 20261217_ga_pred_min_0004_max_0050
+        // (Not bad. Curvy snakes. Interesting motion, not obviously a murm.)
+        // FlockParameters fp({58.8482, 98.9658, 75.6244, 68.0414, 57.4843,
+        //                     49.1941, 87.1886, 2.73042, 93.55, 84.1865,
+        //                     -0.362897, -0.553974, 0.398485, 82.9586, 1.366,
+        //                     12.547, 1.5591, 31.1905, 0.689712, 0.356748,
+        //                     0.419601, 18.3039, 0.711524, 0.983022, 66.979,
+        //                     6.67761, 3.25864, 0.940392, 0.295471});
+        
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261218_ga_pred_min_00055_max_0050 with bigger flock
+        
+        // Saved best FP values from run 20261218_ga_pred_min_00055_max_0050
+        // (Good motion. Density settles to ~0.002. Not like a murmuration.)
+        FlockParameters fp({90.1374, 91.9624, 95.5483, 66.9122, 58.8425,
+                            45.6352, 4.80602, 2.97233, 15.5269, 32.5419,
+                            0.052072, -0.834191, 0.49495, 6.19301, 6.18387,
+                            19.1943, 1.11564, 46.756, 0.643416, 0.799946,
+                            0.445378, 12.4697, 0.392194, 0.432023, 84.2054,
+                            9.69921, 3.42405, 0.29126, 0.290474});
+        
         // TODO visualize_previous_results_mode
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

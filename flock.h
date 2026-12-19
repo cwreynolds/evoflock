@@ -751,7 +751,15 @@ public:
         if (EF::predator_mode)
         {
             double max_density = 0.0050;
-            double min_density = 0.0007;
+            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            // TODO 20261217 running playback with 3000 bpf, it seems too dense.
+//            double min_density = 0.0007;
+            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+            // TODO 20261218 split the difference
+//            double min_density = 0.0004;
+            double min_density = 0.00055;
+            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if (util::between(density, min_density, max_density)) { score = 1; }
         }
         if (EF::murmuration_mode)
@@ -933,7 +941,12 @@ public:
 
             // Objective to LIMIT curvature: go as straight as is possible.
             score =  util::remap_interval_clip(average_curvature,
-                                               0.05, 0.09,
+                                               //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                               // TODO 20261218 try again to
+                                               // limit average path curature.
+//                                               0.05, 0.09,
+                                               0.04, 0.07,
+                                               //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                                                1, 1 - max_penalty);
 
             //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~

@@ -32,8 +32,8 @@ namespace EvoFlock
 {
 
 // No evo. Replay previous results in visualizePreviouslyLoggedFlockParameters.
-inline static bool visualize_previous_results_mode = false;
-//inline static bool visualize_previous_results_mode = true;
+//inline static bool visualize_previous_results_mode = false;
+inline static bool visualize_previous_results_mode = true;
 
 
 // Accessors for global RS (RandomSequence) for all of EvoFlock
@@ -1572,17 +1572,26 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
         //                     0.419601, 18.3039, 0.711524, 0.983022, 66.979,
         //                     6.67761, 3.25864, 0.940392, 0.295471});
         
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261218_ga_pred_min_00055_max_0050 with bigger flock
-        
         // Saved best FP values from run 20261218_ga_pred_min_00055_max_0050
         // (Good motion. Density settles to ~0.002. Not like a murmuration.)
-        FlockParameters fp({90.1374, 91.9624, 95.5483, 66.9122, 58.8425,
-                            45.6352, 4.80602, 2.97233, 15.5269, 32.5419,
-                            0.052072, -0.834191, 0.49495, 6.19301, 6.18387,
-                            19.1943, 1.11564, 46.756, 0.643416, 0.799946,
-                            0.445378, 12.4697, 0.392194, 0.432023, 84.2054,
-                            9.69921, 3.42405, 0.29126, 0.290474});
+        // FlockParameters fp({90.1374, 91.9624, 95.5483, 66.9122, 58.8425,
+        //                     45.6352, 4.80602, 2.97233, 15.5269, 32.5419,
+        //                     0.052072, -0.834191, 0.49495, 6.19301, 6.18387,
+        //                     19.1943, 1.11564, 46.756, 0.643416, 0.799946,
+        //                     0.445378, 12.4697, 0.392194, 0.432023, 84.2054,
+        //                     9.69921, 3.42405, 0.29126, 0.290474});
+        
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261218_ga_pred_new_curve_score with bigger flock
+        
+        // Saved best FP values from run 20261218_ga_pred_new_curve_score
+        // ()
+        FlockParameters fp({86.6068, 95.3546, 66.8306, 53.4013, 62.3015,
+                            41.6807, 82.6117, 3.06935, 65.035, 92.9871,
+                            -0.0488449, -0.844038, 0.552888, 11.706, 8.42344,
+                            11.692, 1.08909, 94.2258, 0.289526, 0.691729,
+                            0.949979, 11.046, 0.647316, 0.738416, 40.315,
+                            5.37792, 2.33914, 0.494435, 0.502442});
         
         // TODO visualize_previous_results_mode
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

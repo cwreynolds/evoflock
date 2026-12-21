@@ -559,7 +559,13 @@ private:
 //                             (EF::murmuration_mode ? 1000 : 3000) :
                              (EF::murmuration_mode ?
                               1000 :
+                              //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~
+                              // TODO 20261220 skip recordScoresPerStep() in
+                              //               visualize_previous_results_mode
                               (EF::predator_mode ? 3000 : 1400)) :
+//                              (EF::predator_mode ? 4000 : 1400)) :
+//                             (EF::predator_mode ? 3500 : 1400)) :
+                             //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~
                              //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
                              //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

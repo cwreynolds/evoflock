@@ -359,6 +359,16 @@ public:
     
     bool skipThinkOnThisStep() const
     {
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261222 very temp debugging skip think again. I think yesterday
+        //               it was on all the time when I ment it to only be active
+        //               for "best playback" but this showed it was active all
+        //               the time. Probably why I saw "2.99839 hours" runtime
+        //               yesterday and "3.7777 hours" on the 18th. I want to be
+        //               able to turn it on and off during a run.
+        if (skip_think_ > 0) { debugPrint(skip_think_); }
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
         return ((skip_think_ > 0) and ((skip_think_counter_ % skip_think_) > 0));
     }
     

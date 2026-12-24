@@ -102,7 +102,21 @@ inline static int override_boids_per_flock = -1;
 
 // experimental / temp?
 //inline static int override_skip_think = -1;
-inline static int override_skip_think = 2;
+//inline static int override_skip_think = 2;
+inline static int override_skip_think = -1;
+
+
+//~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+// TODO 20261223 skip think refactor
+
+
+// Controls skipping of "think" (steering compute) cycles for boids. If -1 then
+// think every sim step. If > 0 then think only once per skip_think sim steps.
+// (Wuld it be clearer if 0 meant never skip?)
+int skip_think = -1;
+
+//~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+
 
 //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 
@@ -568,14 +582,25 @@ void visualizeBestIfRequested(LP::Population* population)
         //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
         
         
-        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         // TODO 20261221 Try reviving this
         
         
 //        if (predator_mode) { override_boids_per_flock = 3000; }
-        if (predator_mode) { override_boids_per_flock = 4000; }
+        
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+        // TODO 20261223 skip think refactor
+
+//        if (predator_mode) { override_boids_per_flock = 4000; }
+        if (predator_mode)
+        {
+            override_boids_per_flock = 4000;
+            skip_think = 2;
+        }
 
         //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
         GP::run_flock_simulation(individual, 1);
         override_boids_per_flock = previous_obpf;

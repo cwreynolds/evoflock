@@ -314,7 +314,17 @@ public:
         
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         // TODO 20260708 wip skip think
-        skip_think_counter_ = EF::RS().randomN(1000);
+        
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+        // TODO 20261223 skip think refactor
+        
+//        skip_think_counter_ = EF::RS().randomN(1000);
+//        skip_think_step_offset_ = EF::RS().nextInt();
+
+        skip_think_counter_ = EF::RS().nextInt();
+        
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     }
 
@@ -343,36 +353,72 @@ public:
 //    int skip_think_ = 0;
 //    int skip_think_counter_ = 0;
     
-    int skip_think_ = EF::override_skip_think > 0 ? EF::override_skip_think : 0;
+    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+    // TODO 20261223 skip think refactor
+
+//    int skip_think_ = EF::override_skip_think > 0 ? EF::override_skip_think : 0;
+//    int skip_think_ = fp().skipThink();
     int skip_think_counter_ = 0;
+
+
+    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 
     //~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~
 
     //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
     
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     // TODO 20260709 new skipThink api.
     
     // TODO maybe skip_think_counter_ should be a
     //      (random) offset added to step counter.
-    
-    bool skipThinkOnThisStep() const
-    {
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261222 very temp debugging skip think again. I think yesterday
-        //               it was on all the time when I ment it to only be active
-        //               for "best playback" but this showed it was active all
-        //               the time. Probably why I saw "2.99839 hours" runtime
-        //               yesterday and "3.7777 hours" on the 18th. I want to be
-        //               able to turn it on and off during a run.
-        if (skip_think_ > 0) { debugPrint(skip_think_); }
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-        return ((skip_think_ > 0) and ((skip_think_counter_ % skip_think_) > 0));
-    }
+    // problem with that is then clock() is not accessible from here for now.
     
     //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+    // TODO 20261223 skip think refactor
+
+    
+//        bool skipThinkOnThisStep() const
+//        {
+//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//            // TODO 20261222 very temp debugging skip think again. I think yesterday
+//            //               it was on all the time when I ment it to only be active
+//            //               for "best playback" but this showed it was active all
+//            //               the time. Probably why I saw "2.99839 hours" runtime
+//            //               yesterday and "3.7777 hours" on the 18th. I want to be
+//            //               able to turn it on and off during a run.
+//            if (skip_think_ > 0) { debugPrint(skip_think_); }
+//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//
+//            return ((skip_think_ > 0) and ((skip_think_counter_ % skip_think_) > 0));
+//        }
+    
+//        bool skipThinkOnThisStep() const
+//        {
+//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//            // TODO 20261222 very temp debugging skip think again. I think yesterday
+//            //               it was on all the time when I ment it to only be active
+//            //               for "best playback" but this showed it was active all
+//            //               the time. Probably why I saw "2.99839 hours" runtime
+//            //               yesterday and "3.7777 hours" on the 18th. I want to be
+//            //               able to turn it on and off during a run.
+//    //        if (skip_think_ > 0) { debugPrint(skip_think_); }
+//    //        if (EF::skip_think > 0) { debugPrint(EF::skip_think); }
+//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//
+//    //        return ((skip_think_ > 0) and ((skip_think_counter_ % skip_think_) > 0));
+//            return ((EF::skip_think > 0) and
+//                    ((skip_think_counter_ % EF::skip_think) > 0));
+//        }
+
+    bool skipThinkOnThisStep() const
+    {
+        return ((EF::skip_think > 0) and
+                ((skip_think_counter_ % EF::skip_think) > 0));
+    }
+
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 //    // Determine and store desired steering for this simulation step
 //    void plan_next_steer()

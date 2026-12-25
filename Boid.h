@@ -355,12 +355,7 @@ public:
     
     //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
     // TODO 20261223 skip think refactor
-
-//    int skip_think_ = EF::override_skip_think > 0 ? EF::override_skip_think : 0;
-//    int skip_think_ = fp().skipThink();
     int skip_think_counter_ = 0;
-
-
     //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 
     //~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~

@@ -116,6 +116,15 @@ public:
         // TODO 20260608 adjust centerMaxDist() to maintain constant boid density
         initCentroidMaxDistance();
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+        // TODO 20261224 skip think refactor -- very temp for debugging
+        
+        std::cout << std::endl << "        ";
+        debugPrint(EF::skip_think);
+        std::cout << std::endl;
+
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
     }
 
     // Run boids simulation.

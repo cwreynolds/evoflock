@@ -91,20 +91,15 @@ inline static int override_boids_per_flock = -1;
 //~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~
 // TODO 20260713 skipThink only for visualization
 
-//    // experimental / temp?
-//    //inline static int override_skip_think = -1;
-//    //inline static int override_skip_think = 3;
-//    //inline static int override_skip_think = 6;
-//    inline static int override_skip_think = 10;
 
 //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 // TODO 20261221 Try reviving this
 
+//~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+// TODO 20261224 skip think refactor -- remove override_skip_think
 // experimental / temp?
 //inline static int override_skip_think = -1;
-//inline static int override_skip_think = 2;
-inline static int override_skip_think = -1;
-
+//~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
 
 //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 // TODO 20261223 skip think refactor
@@ -112,7 +107,7 @@ inline static int override_skip_think = -1;
 
 // Controls skipping of "think" (steering compute) cycles for boids. If -1 then
 // think every sim step. If > 0 then think only once per skip_think sim steps.
-// (Wuld it be clearer if 0 meant never skip?)
+// (Would it be clearer if 0 meant never skip?)
 int skip_think = -1;
 
 //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
@@ -537,10 +532,12 @@ void visualizeBestIfRequested(LP::Population* population)
         Draw::getInstance().setEnable(true);
         int previous_obpf = override_boids_per_flock;
         
-        int previous_ost = override_skip_think;
-        
-        debugPrint(override_skip_think);
-        debugPrint(previous_ost);
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        // TODO 20261224 skip think refactor -- remove override_skip_think
+//        int previous_ost = override_skip_think;
+//        debugPrint(override_skip_think);
+//        debugPrint(previous_ost);
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
 
         //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
         // TODO 20260417 combine computing centroid and setting it in all boids
@@ -572,7 +569,11 @@ void visualizeBestIfRequested(LP::Population* population)
         // TODO 20260806 ok, try putting back centroid objective & behavior
 //        if (murmuration_mode) { override_skip_think = 1; }
         //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-        debugPrint(override_skip_think);
+        
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        // TODO 20261224 skip think refactor -- remove override_skip_think
+//        debugPrint(override_skip_think);
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
 
 
         //~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~
@@ -590,8 +591,8 @@ void visualizeBestIfRequested(LP::Population* population)
         
         //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
         // TODO 20261223 skip think refactor
-
-//        if (predator_mode) { override_boids_per_flock = 4000; }
+        
+        int previous_skip_think = skip_think;
         if (predator_mode)
         {
             override_boids_per_flock = 4000;
@@ -605,15 +606,24 @@ void visualizeBestIfRequested(LP::Population* population)
         GP::run_flock_simulation(individual, 1);
         override_boids_per_flock = previous_obpf;
         
-        override_skip_think = previous_ost;
-        debugPrint(override_skip_think);
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
+        // TODO 20261224 skip think refactor -- remove override_skip_think
+//        override_skip_think = previous_ost;
+//        debugPrint(override_skip_think);
+        //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
 
         Draw::getInstance().setEnable(previous_draw_enable_state);
         enable_multithreading = previous_emt_state;
         draw.clearVisBestMode();
         
         
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+        // TODO 20261224 skip think refactor
         
+        if (predator_mode) { skip_think = previous_skip_think; }
+        
+        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+
         //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
     }
 }
@@ -1657,7 +1667,18 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
             //~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~
 
             
+            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+            // TODO 20261224 skip think refactor
+            int previous_skip_think = skip_think;
+            if (predator_mode) { skip_think = 2; }
+            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+
             GP::run_flock_simulation(&individual, 1);
+
+            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
+            // TODO 20261224 skip think refactor
+            if (predator_mode) { skip_think = previous_skip_think; }
+            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
         }
         //~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~
     }

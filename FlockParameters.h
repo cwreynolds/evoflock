@@ -60,17 +60,6 @@ public:
     // Simulation step frequency -- frames per second.
     int getFPS() const { return fps_; }
     
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    // TODO 20261223 skip think refactor
-    
-    // Simulation step frequency -- frames per second.
-    int skipThink() const { return skip_think_; }
-
-    int skip_think_ = EF::skip_think;
-    
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-
-    
     // Hand-tuned parameters used as default.
     const static inline std::vector<double> hand_tuned_parameters =
     {

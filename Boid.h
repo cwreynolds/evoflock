@@ -311,21 +311,7 @@ public:
     {
         color_ = Color::randomInRgbBox(Color(0.5), Color(0.8));
         name_ = "boid_" + std::to_string(name_counter_++);
-        
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20260708 wip skip think
-        
-        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-        // TODO 20261223 skip think refactor
-        
-//        skip_think_counter_ = EF::RS().randomN(1000);
-//        skip_think_step_offset_ = EF::RS().nextInt();
-
         skip_think_counter_ = EF::RS().nextInt();
-        
-        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     }
 
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -333,110 +319,14 @@ public:
     double sum_steer_mag_for_all_steps = 0;
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    // TODO 20260708 wip skip think -- OK only when skip_think_ == 0
     
-    //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-    // TODO 20260712 try test with skip_think_ = 5
-
-//        int skip_think_ = 0;
-//    //    int skip_think_ = 5;
-//        int skip_think_counter_ = 0;
-    
-//    //    int skip_think_ = 0;
-//        int skip_think_ = 5;
-//        int skip_think_counter_ = 0;
-
-    //~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~
-    // TODO 20260713 skipThink only for visualization
-
-//    int skip_think_ = 0;
-//    int skip_think_counter_ = 0;
-    
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    // TODO 20261223 skip think refactor
     int skip_think_counter_ = 0;
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-
-    //~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~    ~
-
-    //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-
-    
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    // TODO 20260709 new skipThink api.
-    
-    // TODO maybe skip_think_counter_ should be a
-    //      (random) offset added to step counter.
-    // problem with that is then clock() is not accessible from here for now.
-    
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    // TODO 20261223 skip think refactor
-
-    
-//        bool skipThinkOnThisStep() const
-//        {
-//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//            // TODO 20261222 very temp debugging skip think again. I think yesterday
-//            //               it was on all the time when I ment it to only be active
-//            //               for "best playback" but this showed it was active all
-//            //               the time. Probably why I saw "2.99839 hours" runtime
-//            //               yesterday and "3.7777 hours" on the 18th. I want to be
-//            //               able to turn it on and off during a run.
-//            if (skip_think_ > 0) { debugPrint(skip_think_); }
-//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//
-//            return ((skip_think_ > 0) and ((skip_think_counter_ % skip_think_) > 0));
-//        }
-    
-//        bool skipThinkOnThisStep() const
-//        {
-//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//            // TODO 20261222 very temp debugging skip think again. I think yesterday
-//            //               it was on all the time when I ment it to only be active
-//            //               for "best playback" but this showed it was active all
-//            //               the time. Probably why I saw "2.99839 hours" runtime
-//            //               yesterday and "3.7777 hours" on the 18th. I want to be
-//            //               able to turn it on and off during a run.
-//    //        if (skip_think_ > 0) { debugPrint(skip_think_); }
-//    //        if (EF::skip_think > 0) { debugPrint(EF::skip_think); }
-//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//
-//    //        return ((skip_think_ > 0) and ((skip_think_counter_ % skip_think_) > 0));
-//            return ((EF::skip_think > 0) and
-//                    ((skip_think_counter_ % EF::skip_think) > 0));
-//        }
 
     bool skipThinkOnThisStep() const
     {
         return ((EF::skip_think > 0) and
                 ((skip_think_counter_ % EF::skip_think) > 0));
     }
-
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-//    // Determine and store desired steering for this simulation step
-//    void plan_next_steer()
-//    {
-//        EF::current_boid_is_selected = isSelected();
-//        next_steer_ = steerToFlock();
-//        sum_steer_mag_for_all_steps += next_steer_.length();
-//    }
-
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    // TODO 20260709 new skipThink api.
-
-//    // Determine and store desired steering for this simulation step
-//    void plan_next_steer()
-//    {
-//        skip_think_counter_++;
-//        if ((skip_think_ == 0) or ((skip_think_counter_ % skip_think_) > 0))
-//        {
-//            EF::current_boid_is_selected = isSelected();
-//            next_steer_ = steerToFlock();
-//            sum_steer_mag_for_all_steps += next_steer_.length();
-//        }
-//    }
 
     // Determine and store desired steering for this simulation step
     void plan_next_steer()
@@ -449,16 +339,13 @@ public:
             fillNearestNeighborsCache();
             //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
 
-            
             EF::current_boid_is_selected = isSelected();
             next_steer_ = steerToFlock();
             sum_steer_mag_for_all_steps += next_steer_.length();
         }
     }
 
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     // Apply the "steering force" -- previously computed in plan_next_steer()
     // during a separate pass -- to this Boid's geometric state.

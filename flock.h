@@ -503,51 +503,6 @@ public:
 
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-    
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    // TODO 20261220 skip recordScoresPerStep() in visualize_previous_results_mode
-    
-//    // Fly each boid in flock for one simulation step. Consists of two sequential
-//    // steps to avoid artifacts from order of boids. First a "sense/plan" phase
-//    // which computes the desired steering based on current state. Then an "act"
-//    // phase which actually moves the boids. Finally statistics are collected.
-//    void fly_boids(double time_step)
-//    {
-//        for_all_boids([&](Boid* b){ b->plan_next_steer();});
-//        for_all_boids([&](Boid* b){ b->apply_next_steer(time_step);});
-//        enforceObsBoidConstraints();
-//        
-//        if (EF::murmuration_mode or EF::predator_mode)
-//        {
-//            flock_density_.clear();
-//            for (auto b : boids()) { flock_density_.addPoint(b->position()); }
-//        }
-//
-//        if (EF::use_separate_objective ) { recordSeparationScorePerStep(); }
-//        if (EF::use_speed_objective    ) { recordSpeedScorePerStep();      }
-//        if (EF::use_curvature_objective) { collectCurvatureStats();        }
-//        if (EF::use_alignment_objective) { recordAlignmentScorePerStep();  }
-//        if (EF::use_cluster_objective  ) { recordClusterScorePerStep();    }
-//        if (EF::use_centroid_objective ) { recordCentroid(time_step); }
-//        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-//        // TODO 20261125 new, more formal, density objective for predator_mode
-//        if (EF::use_density_objective  ) { recordPerStepDensityScore(); }
-//        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-//        
-//        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//        // TODO 20261127 WIP on "isolated boid" for predator_mode
-//        if (EF::use_isolation_objective) { recordIsolationScorePerStep(); }
-//        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//
-//        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-//        // TODO 20261130 WIP on new "local_centroid" for predator_mode.
-//        if (EF::use_local_centroid_objective) { recordLocalCentroidScorePerStep(); }
-//        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-//
-//        if (EF::use_anti_donut_objective) { recordAntiDonutScorePerStep(); }
-//        if (EF::use_manifold_objective) { recordManifoldScorePerStep(); }
-//    }
-
     // Fly each boid in flock for one simulation step. Consists of two sequential
     // steps to avoid artifacts from order of boids. First a "sense/plan" phase
     // which computes the desired steering based on current state. Then an "act"
@@ -557,37 +512,11 @@ public:
         for_all_boids([&](Boid* b){ b->plan_next_steer();});
         for_all_boids([&](Boid* b){ b->apply_next_steer(time_step);});
         enforceObsBoidConstraints();
-        
         if (EF::murmuration_mode or EF::predator_mode)
         {
             flock_density_.clear();
             for (auto b : boids()) { flock_density_.addPoint(b->position()); }
         }
-
-//        if (EF::use_separate_objective ) { recordSeparationScorePerStep(); }
-//        if (EF::use_speed_objective    ) { recordSpeedScorePerStep();      }
-//        if (EF::use_curvature_objective) { collectCurvatureStats();        }
-//        if (EF::use_alignment_objective) { recordAlignmentScorePerStep();  }
-//        if (EF::use_cluster_objective  ) { recordClusterScorePerStep();    }
-//        if (EF::use_centroid_objective ) { recordCentroid(time_step); }
-//        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-//        // TODO 20261125 new, more formal, density objective for predator_mode
-//        if (EF::use_density_objective  ) { recordPerStepDensityScore(); }
-//        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-//        
-//        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//        // TODO 20261127 WIP on "isolated boid" for predator_mode
-//        if (EF::use_isolation_objective) { recordIsolationScorePerStep(); }
-//        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//
-//        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-//        // TODO 20261130 WIP on new "local_centroid" for predator_mode.
-//        if (EF::use_local_centroid_objective) { recordLocalCentroidScorePerStep(); }
-//        //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-//
-//        if (EF::use_anti_donut_objective) { recordAntiDonutScorePerStep(); }
-//        if (EF::use_manifold_objective) { recordManifoldScorePerStep(); }
-        
         recordScoresPerStep();
     }
 
@@ -609,8 +538,6 @@ public:
         }
     }
     
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-
     void recordAntiDonutScorePerStep() { xxxTrackDonutHoleAxisChanges(); }
 
     void xxxTrackDonutHoleAxisChanges()

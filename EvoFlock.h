@@ -56,26 +56,10 @@ inline static bool use_curvature_objective = true;
 inline static bool use_alignment_objective = true;
 inline static bool use_cluster_objective   = true;
 inline static bool use_centroid_objective  = true;
-
-//~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-// TODO 20261125 new, more formal, density objective for predator_mode
-//               replaces the very ad hoc one used in predator_mode.
 inline static bool use_density_objective  = true;
-
-//~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-
-//~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-// TODO 20261127 WIP on "isolated boid" for predator_mode
 inline static bool use_isolation_objective  = true;
-//~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-
-//~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-// TODO 20261130 WIP on new "local_centroid" for predator_mode.
 inline static bool use_local_centroid_objective  = true;
-//~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-
 inline static bool use_anti_donut_objective  = true;
-
 inline static bool use_manifold_objective = true;
 
 //~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~
@@ -94,38 +78,17 @@ inline static int override_boids_per_flock = -1;
 // (Would it be clearer if 0 meant never skip?)
 int skip_think = -1;
 
-
-//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// TODO 20260827 revert back to "basic flocking" for regression testing
-
-//~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-// TODO 20261124 revert back to "basic flocking" for regression testing
-
-// Special mode for simulating murmurations.
-//inline static bool murmuration_mode = false;
-//inline static bool murmuration_mode = true;
+// Special "major" mode for simulating murmurations.
 inline static bool murmuration_mode = false;
 
-//~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
-
-//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
-//~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-// TODO 20261124 WIP EF::predator_mode
-
-// Special mode for flocking based on predator avoidance.
+// Special "major" mode for flocking based on predator avoidance.
 inline static bool predator_mode = true;
 
-//~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-
-
-//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// TODO 20261005 experimenting with per-boid-centroid
 
 inline static bool per_boid_centroid_mode = true;
 
-//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
 // Added for debugging BoxObstacle, maybe remove later?
@@ -198,11 +161,11 @@ void checkCompatibilityFpVsGpFunc()
     const LP::FunctionSet& fs = GP::evoflockGaFunctionSet();
     const LP::GpFunction* gp_func = fs.lookupGpFunctionByName("RunFlock");
     
-    std::cout << std::endl;
-    gp_func->print();
-    
-    std::cout << std::endl;
-    GP::evoflockGpFunctionSet().print();
+//    std::cout << std::endl;
+//    gp_func->print();
+//    
+//    std::cout << std::endl;
+//    GP::evoflockGpFunctionSet().print();
     
     std::cout << std::endl;
     util::assertEqualTwoVecOfStrings(fp.allParameterNames(),
@@ -211,8 +174,6 @@ void checkCompatibilityFpVsGpFunc()
                                      "FlockParameters:");
 }
 
-//~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-// TODO 20261125 new, more formal, density objective for predator_mode
 
 // Formalize the ad hoc nature of "major modes". Originally EF was built to
 // optimize parameters for "classic boids". Then I added murmuration_mode to
@@ -224,7 +185,6 @@ void assertConsistentMajorModes()
     assert(not (murmuration_mode and predator_mode));
 }
 
-//~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
 void runOneFlockEvolution()
 {
@@ -233,9 +193,6 @@ void runOneFlockEvolution()
     // EF::setUsingGP();
     std::cout << "Evolution mode: " << (EF::usingGP()?"GP":"GA") << std::endl;
     
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
-    // TODO 20261125 new, more formal, density objective for predator_mode
-
     assertConsistentMajorModes();
     
     // Select which objectives to enable, based on other mode flags.
@@ -299,7 +256,6 @@ void runOneFlockEvolution()
     debugPrint(use_centroid_objective);
     debugPrint(use_density_objective);
 
-    //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
 
     checkCompatibilityFpVsGpFunc();  // Second call if unit tests not run.
 
@@ -362,6 +318,14 @@ void runOneFlockEvolution()
     //~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~
     LP::FunctionSet::reset_smallest_init_tree_xxx();
     fs.print();
+    
+    
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    // TODO 20261227 add back logging of default FP, not sure when it was lost.
+    
+    FlockParameters().print();
+    
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     // Hack to optionally visualize a previously logged result. Runs flock sim,
     // with graphics, for the GA FlockParameters or GP source code written

@@ -1181,12 +1181,9 @@ public:
     {
         return sum_of_local_centroid_score_ / boidStepPerSim();
     }
+
+    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
     
-
-        
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    // TODO 20260905 try using more threads when using 10x pop for murmuration
-
 //    // Apply the given function to all Boids using two parallel threads.
 //    //
 //    // (At first this spun up N(=3) new threads to run in parallel. But that
@@ -1198,244 +1195,61 @@ public:
 //    //  was worth the extra code complexity. Verified that two threads are
 //    //  better than one.)
 //    //
+//    // As of 20261227-28 for murmuration modeling, typically running with 500
+//    // boids per flock sim. Changed target_boids_per_thread from 200 to 100, so
+//    // generally thread_count = 5.
+//    //
+//    // TODO rename to forAllBoids()
+//    //
 //    void for_all_boids(std::function<void(Boid* b)> boid_func)
 //    {
+//        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//        // TODO 20261227 log threading in for_all_boids()
+//        util::Timer t((clock().frameCounter() == 250)? "for_all_boids()" : "");
+//        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//        
+//        // Tuning parameter: approximate target number of boids per thread.
+//        double target_boids_per_thread = 100;
+//        double boid_count = boids().size();
+//        
 //        // Apply "boid_func" to boids between indices "first" and "last"
 //        auto chunk_func = [&](int first, int last)
 //        {
 //            int end = std::min(last, int(boids().size()));
 //            for (int i = first; i < end; i++) { boid_func(boids().at(i)); }
 //        };
-//        int boid_count = int(boids().size());
-//        int boids_per_thread = 1 + (boid_count * 0.5);
+//        
+//        // Typically multithreaded, but can run single thread if needed.
 //        if (EF::enable_multithreading)
 //        {
-//            std::thread helper(chunk_func, 0, boids_per_thread);
-//            chunk_func(boids_per_thread, boid_count);
-//            helper.join();
+//            // How many threads, how many boids per thread.
+//            int thread_count = boid_count / target_boids_per_thread;
+//            int boids_per_thread = 1 + (boid_count / thread_count);
+//
+//            // Start thread_count-1 helper threads, each processing one chunk.
+//            int chunk_start_index = 0;
+//            int chunk_end_index = boids_per_thread;
+//            std::vector<std::thread> threads;
+//            for (int r = 0; r < (thread_count - 1); r++)
+//            {
+//                threads.push_back(std::thread(chunk_func,
+//                                              chunk_start_index,
+//                                              chunk_end_index));
+//                chunk_start_index = chunk_end_index;
+//                chunk_end_index += boids_per_thread;
+//            }
+//            
+//            // Compute the final chunk "here" in the original thread
+//            chunk_func(chunk_start_index, chunk_end_index);
+//
+//            // Wait for helper threads to finish, join them with this thread.
+//            for (auto& t : threads) { t.join(); }
 //        }
 //        else
 //        {
 //            chunk_func(0, boid_count);
 //        }
 //    };
-
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    // TODO 20261226 try to clean up old experiments with for_all_boids
-
-//        // Apply the given function to all Boids using two parallel threads.
-//        //
-//        // (At first this spun up N(=3) new threads to run in parallel. But that
-//        //  provided almost no benefit. Probably the savings being canceled out by
-//        //  thread launching overhead. Now creates ONE thread and splits the load
-//        //  between it and this main thread. On 20240527 I tried adjusting the load
-//        //  ratio between the threads. (Used util::Timer and averaged over all calls
-//        //  in an evolution run.) I got maybe 1-2% improvement but didn't think it
-//        //  was worth the extra code complexity. Verified that two threads are
-//        //  better than one.)
-//        //
-//        void for_all_boids(std::function<void(Boid* b)> boid_func)
-//        {
-//            // Apply "boid_func" to boids between indices "first" and "last"
-//            auto chunk_func = [&](int first, int last)
-//            {
-//                int end = std::min(last, int(boids().size()));
-//                for (int i = first; i < end; i++) { boid_func(boids().at(i)); }
-//            };
-//
-//    //        int boid_count = int(boids().size());
-//    //        int boids_per_thread = 1 + (boid_count * 0.5);
-//
-//            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//            // TODO 20260910 try changing target_boids_per_thread from 100 to 200
-//    //        double target_boids_per_thread = 100;
-//            double target_boids_per_thread = 200;
-//            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//            double boid_count = boids().size();
-//            int thread_count = boid_count / target_boids_per_thread;
-//
-//    //        debugPrint(target_boids_per_thread);
-//    //        debugPrint(boid_count);
-//    //        debugPrint(thread_count);
-//    //        assert(thread_count > 0);
-//
-//            int boids_per_thread = 1 + (boid_count / thread_count);
-//
-//            if (EF::enable_multithreading)
-//    //        {
-//    //            std::thread helper(chunk_func, 0, boids_per_thread);
-//    //            chunk_func(boids_per_thread, boid_count);
-//    //            helper.join();
-//    //        }
-//
-//            {
-//                int chunk_start_index = 0;
-//                int chunk_end_index = boids_per_thread;
-//
-//                // Do each chunk in a parallel thread.
-//                std::vector<std::thread> threads;
-//
-//                //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//                // TODO 20260910 try changing target_boids_per_thread from 100 to 200
-//
-//    //            for (int r = 0; r < thread_count; r++)
-//    //            {
-//    //                threads.push_back(std::thread(chunk_func,
-//    //                                              chunk_start_index,
-//    //                                              chunk_end_index));
-//    //                chunk_start_index = chunk_end_index;
-//    //                chunk_end_index += boids_per_thread;
-//    //            }
-//
-//                // Start thread_count-1 helper threads
-//                for (int r = 0; r < (thread_count - 1); r++)
-//                {
-//                    threads.push_back(std::thread(chunk_func,
-//                                                  chunk_start_index,
-//                                                  chunk_end_index));
-//                    chunk_start_index = chunk_end_index;
-//                    chunk_end_index += boids_per_thread;
-//                }
-//
-//                // Compute the final chunk "here" in the original thread
-//                chunk_func(chunk_start_index, chunk_end_index);
-//
-//                //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//
-//                // Wait for helper threads to finish, join them with this thread.
-//                for (auto& t : threads) { t.join(); }
-//            }
-//
-//
-//            else
-//            {
-//                chunk_func(0, boid_count);
-//            }
-//        };
-
-//        // Apply the given function to all Boids using two parallel threads.
-//        //
-//        // (At first this spun up N(=3) new threads to run in parallel. But that
-//        //  provided almost no benefit. Probably the savings being canceled out by
-//        //  thread launching overhead. Now creates ONE thread and splits the load
-//        //  between it and this main thread. On 20240527 I tried adjusting the load
-//        //  ratio between the threads. (Used util::Timer and averaged over all calls
-//        //  in an evolution run.) I got maybe 1-2% improvement but didn't think it
-//        //  was worth the extra code complexity. Verified that two threads are
-//        //  better than one.)
-//        //
-//        // TODO rename to forAllBoids()
-//        //
-//        void for_all_boids(std::function<void(Boid* b)> boid_func)
-//        {
-//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//            // TODO 20261227 log threading in for_all_boids()
-//            std::cout << std::endl;
-//            std::cout << "for_all_boids() ~~~~~~~~~~~~~~~~~~~~~~~~~~" << std::endl;
-//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//
-//            // Apply "boid_func" to boids between indices "first" and "last"
-//            auto chunk_func = [&](int first, int last)
-//            {
-//                int end = std::min(last, int(boids().size()));
-//                for (int i = first; i < end; i++) { boid_func(boids().at(i)); }
-//
-//                //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//                // TODO 20261227 log threading in for_all_boids()
-//                {
-//                    grabPrintLock_evoflock();
-//                    std::cout << "first=" << first << " last=" << last << std::endl;
-//                }
-//                //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//
-//            };
-//
-//    //        int boid_count = int(boids().size());
-//    //        int boids_per_thread = 1 + (boid_count * 0.5);
-//
-//            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//            // TODO 20260910 try changing target_boids_per_thread from 100 to 200
-//    //        double target_boids_per_thread = 100;
-//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//            // TODO 20261227 target_boids_per_thread from 200 to 100.
-//
-//    //        double target_boids_per_thread = 200;
-//            double target_boids_per_thread = 100;
-//
-//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//
-//            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//            double boid_count = boids().size();
-//            int thread_count = boid_count / target_boids_per_thread;
-//
-//
-//            int boids_per_thread = 1 + (boid_count / thread_count);
-//
-//    //        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//    //        // TODO 20261226 verify threading is enabled
-//    //        debugPrint(target_boids_per_thread);
-//    //        debugPrint(boid_count);
-//    //        debugPrint(thread_count);
-//    //        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//
-//
-//            if (EF::enable_multithreading)
-//    //        {
-//    //            std::thread helper(chunk_func, 0, boids_per_thread);
-//    //            chunk_func(boids_per_thread, boid_count);
-//    //            helper.join();
-//    //        }
-//
-//            {
-//                int chunk_start_index = 0;
-//                int chunk_end_index = boids_per_thread;
-//
-//                // Do each chunk in a parallel thread.
-//                std::vector<std::thread> threads;
-//
-//                //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//                // TODO 20260910 try changing target_boids_per_thread from 100 to 200
-//
-//    //            for (int r = 0; r < thread_count; r++)
-//    //            {
-//    //                threads.push_back(std::thread(chunk_func,
-//    //                                              chunk_start_index,
-//    //                                              chunk_end_index));
-//    //                chunk_start_index = chunk_end_index;
-//    //                chunk_end_index += boids_per_thread;
-//    //            }
-//
-//                // Start thread_count-1 helper threads
-//                for (int r = 0; r < (thread_count - 1); r++)
-//                {
-//                    threads.push_back(std::thread(chunk_func,
-//                                                  chunk_start_index,
-//                                                  chunk_end_index));
-//                    chunk_start_index = chunk_end_index;
-//                    chunk_end_index += boids_per_thread;
-//                }
-//
-//                // Compute the final chunk "here" in the original thread
-//                chunk_func(chunk_start_index, chunk_end_index);
-//
-//                //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//
-//                // Wait for helper threads to finish, join them with this thread.
-//                for (auto& t : threads) { t.join(); }
-//            }
-//
-//
-//            else
-//            {
-//                chunk_func(0, boid_count);
-//            }
-//
-//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//            // TODO 20261227 log threading in for_all_boids()
-//            std::cout << "for_all_boids() ~~~~~~~~~~~~~~~~~~~~~~~~~~" << std::endl;
-//            //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//
-//        };
 
     // Apply the given function to all Boids using two parallel threads.
     //
@@ -1448,6 +1262,10 @@ public:
     //  was worth the extra code complexity. Verified that two threads are
     //  better than one.)
     //
+    // As of 20261227-28 for murmuration modeling, typically running with 500
+    // boids per flock sim. Changed target_boids_per_thread from 200 to 100, so
+    // generally thread_count = 5.
+    //
     // TODO rename to forAllBoids()
     //
     void for_all_boids(std::function<void(Boid* b)> boid_func)
@@ -1456,7 +1274,9 @@ public:
         // TODO 20261227 log threading in for_all_boids()
         util::Timer t((clock().frameCounter() == 250)? "for_all_boids()" : "");
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
+        
+        double boid_count = boids().size();
+        
         // Apply "boid_func" to boids between indices "first" and "last"
         auto chunk_func = [&](int first, int last)
         {
@@ -1464,33 +1284,11 @@ public:
             for (int i = first; i < end; i++) { boid_func(boids().at(i)); }
         };
         
-        // Tuning parameter: approximate target number of boids per thread.
-        double target_boids_per_thread = 100;
-        double boid_count = boids().size();
-        int thread_count = boid_count / target_boids_per_thread;
-        int boids_per_thread = 1 + (boid_count / thread_count);
-                
+        // Typically multithreaded, but can run single thread if needed.
         if (EF::enable_multithreading)
         {
-            int chunk_start_index = 0;
-            int chunk_end_index = boids_per_thread;
-
-            // Do each chunk in a parallel thread.
             std::vector<std::thread> threads;
-
-            // Start thread_count-1 helper threads
-            for (int r = 0; r < (thread_count - 1); r++)
-            {
-                threads.push_back(std::thread(chunk_func,
-                                              chunk_start_index,
-                                              chunk_end_index));
-                chunk_start_index = chunk_end_index;
-                chunk_end_index += boids_per_thread;
-            }
-            
-            // Compute the final chunk "here" in the original thread
-            chunk_func(chunk_start_index, chunk_end_index);
-
+            forAllBoidsLaunchThreads(boid_func, threads);
             // Wait for helper threads to finish, join them with this thread.
             for (auto& t : threads) { t.join(); }
         }
@@ -1498,16 +1296,47 @@ public:
         {
             chunk_func(0, boid_count);
         }
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261227 log threading in for_all_boids()
-//        std::cout << "for_all_boids() ~~~~~~~~~~~~~~~~~~~~~~~~~~" << std::endl;
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     };
+    
+    
+    
+    
+    void forAllBoidsLaunchThreads(std::function<void(Boid* b)> boid_func,
+                                  std::vector<std::thread>& threads)
+    {
+        // Tuning parameter: approximate target number of boids per thread.
+        double target_boids_per_thread = 100;
+        double boid_count = boids().size();
+        
+        // Apply "boid_func" to boids between indices "first" and "last"
+        auto chunk_func = [&](int first, int last)
+        {
+            int end = std::min(last, int(boids().size()));
+            for (int i = first; i < end; i++) { boid_func(boids().at(i)); }
+        };
 
+
+        // How many threads, how many boids per thread.
+        int thread_count = boid_count / target_boids_per_thread;
+        int boids_per_thread = 1 + (boid_count / thread_count);
+        
+        // Start thread_count-1 helper threads, each processing one chunk.
+        int chunk_start_index = 0;
+        int chunk_end_index = boids_per_thread;
+        for (int r = 0; r < (thread_count - 1); r++)
+        {
+            threads.push_back(std::thread(chunk_func,
+                                          chunk_start_index,
+                                          chunk_end_index));
+            chunk_start_index = chunk_end_index;
+            chunk_end_index += boids_per_thread;
+        }
+        
+        // Compute the final chunk "here" in the original thread
+        chunk_func(chunk_start_index, chunk_end_index);
+    }
     
     //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     std::string log_prefix;
 
@@ -1752,4 +1581,85 @@ public:
     {
         Flock f;
     }
+    
+    
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    // TODO 20261228 prototype WIP on "Scoring" class
+    
+    
+    // HMM maybe I can break out the section in for_all_boids() between:
+    
+//        if (EF::enable_multithreading)
+//        {
+//            [[...]]
+//
+//            // Wait for helper threads to finish, join them with this thread.
+//            for (auto& t : threads) { t.join(); }
+//        }
+
+    // then use that as a utility below?
+    
+    class Scoring
+    {
+    public:
+        Scoring() {}
+        
+        // Record all relevant data for one simulation step. Each of the
+        // multiple objectives are computed in one or more parallel threads.
+        // Scoring for the step finishes when all threads over all active
+        // objectives have completed and joined back into the main thread.
+        void recordScoresPerStep(BoidPtrList& boids)
+        {
+            if (not EF::visualize_previous_results_mode)
+            {
+//                // Tuning parameter: approximate target number of boids per thread.
+//                double target_boids_per_thread = 100;
+//                double boid_count = boids.size();
+//                std::vector<std::thread> threads;
+//                
+//                // ...
+//                
+//                if (EF::use_manifold_objective)
+//                {
+//                    
+//                }
+            }
+        };
+    private:
+    };
+    
+    // TODO copied here just for reference
+    
+//    void recordScoresPerStep()
+//    {
+//        if (not EF::visualize_previous_results_mode)
+//        {
+//            if (EF::use_separate_objective ) { recordSeparationScorePerStep(); }
+//            if (EF::use_speed_objective    ) { recordSpeedScorePerStep();      }
+//            if (EF::use_curvature_objective) { collectCurvatureStats();        }
+//            if (EF::use_alignment_objective) { recordAlignmentScorePerStep();  }
+//            if (EF::use_cluster_objective  ) { recordClusterScorePerStep();    }
+//            if (EF::use_centroid_objective ) { recordCentroid();               }
+//            if (EF::use_density_objective  ) { recordPerStepDensityScore();    }
+//            if (EF::use_isolation_objective) { recordIsolationScorePerStep();  }
+//            if (EF::use_local_centroid_objective){recordLocalCentroidScorePerStep();}
+//            if (EF::use_anti_donut_objective){ recordAntiDonutScorePerStep();  }
+//            if (EF::use_manifold_objective)  { recordManifoldScorePerStep();   }
+//        }
+//    }
+
+//    void recordManifoldScorePerStep()
+//    {
+//        for (auto boid : boids())
+//        {
+//            shape::Plane plane = boid->getNeighborPlane();
+//            double distance = plane.pointToSurfaceDistance(boid->position());
+//            double max = 6; // TODO inline constant, in diameters
+//            double score = util::remap_interval_clip(distance, 0, max, 1, 0);
+//            sum_of_boid_manifold_score_ += score;
+//        }
+//    }
+
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 };

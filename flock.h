@@ -1583,82 +1583,126 @@ public:
     }
     
     
+    
+    
+    
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     // TODO 20261228 prototype WIP on "Scoring" class
+    
+    // This is all experimental WIP. If kept perhaps it would go into its own file
+    // since various scoring code has significantly bloated the Flock.h file.
+    
+    // But as I started to prototype this, I ran into circular dependency issues.
+    // Maybe I would build it inside Flock and then think about splitting it out.
     
     
     // HMM maybe I can break out the section in for_all_boids() between:
     
-//        if (EF::enable_multithreading)
-//        {
-//            [[...]]
-//
-//            // Wait for helper threads to finish, join them with this thread.
-//            for (auto& t : threads) { t.join(); }
-//        }
-
+    //        if (EF::enable_multithreading)
+    //        {
+    //            [[...]]
+    //
+    //            // Wait for helper threads to finish, join them with this thread.
+    //            for (auto& t : threads) { t.join(); }
+    //        }
+    
     // then use that as a utility below?
     
-    class Scoring
-    {
-    public:
-        Scoring() {}
-        
-        // Record all relevant data for one simulation step. Each of the
-        // multiple objectives are computed in one or more parallel threads.
-        // Scoring for the step finishes when all threads over all active
-        // objectives have completed and joined back into the main thread.
-        void recordScoresPerStep(BoidPtrList& boids)
-        {
-            if (not EF::visualize_previous_results_mode)
-            {
+//    class Scoring
+//    {
+//    public:
+//        Scoring() {}
+//        
+//        // Record all relevant data for one simulation step. Each of the
+//        // multiple objectives are computed in one or more parallel threads.
+//        // Scoring for the step finishes when all threads over all active
+//        // objectives have completed and joined back into the main thread.
+//        void recordScoresPerStep(BoidPtrList& boids)
+//        {
+//            if (not EF::visualize_previous_results_mode)
+//            {
 //                // Tuning parameter: approximate target number of boids per thread.
-//                double target_boids_per_thread = 100;
 //                double boid_count = boids.size();
 //                std::vector<std::thread> threads;
 //                
 //                // ...
 //                
-//                if (EF::use_manifold_objective)
-//                {
-//                    
-//                }
-            }
-        };
-    private:
+//            }
+//        };
+//        
+//        void launchManifoldObjective(BoidPtrList& boids)
+//        {
+//            if (EF::use_manifold_objective)
+//            {
+//                
+//                Flock::forAllBoidsLaunchThreads()
+//                
+//            }
+//            
+//        }
+//        
+//    private:
+//        double target_boids_per_thread = 100;
+//        std::vector<std::thread> threads;
+//    };
+  
+    
+    // New version of recordScoresPerStep() running many threads.
+    
+    void newRecordScoresPerStep()
+    {
+        if (not EF::visualize_previous_results_mode)
+        {
+            std::vector<std::thread> threads;
+            
+            // ...
+            
+            launchManifoldObjective(threads);
+        }
     };
-    
-    // TODO copied here just for reference
-    
-//    void recordScoresPerStep()
-//    {
-//        if (not EF::visualize_previous_results_mode)
-//        {
-//            if (EF::use_separate_objective ) { recordSeparationScorePerStep(); }
-//            if (EF::use_speed_objective    ) { recordSpeedScorePerStep();      }
-//            if (EF::use_curvature_objective) { collectCurvatureStats();        }
-//            if (EF::use_alignment_objective) { recordAlignmentScorePerStep();  }
-//            if (EF::use_cluster_objective  ) { recordClusterScorePerStep();    }
-//            if (EF::use_centroid_objective ) { recordCentroid();               }
-//            if (EF::use_density_objective  ) { recordPerStepDensityScore();    }
-//            if (EF::use_isolation_objective) { recordIsolationScorePerStep();  }
-//            if (EF::use_local_centroid_objective){recordLocalCentroidScorePerStep();}
-//            if (EF::use_anti_donut_objective){ recordAntiDonutScorePerStep();  }
-//            if (EF::use_manifold_objective)  { recordManifoldScorePerStep();   }
-//        }
-//    }
 
-//    void recordManifoldScorePerStep()
-//    {
-//        for (auto boid : boids())
-//        {
-//            shape::Plane plane = boid->getNeighborPlane();
-//            double distance = plane.pointToSurfaceDistance(boid->position());
-//            double max = 6; // TODO inline constant, in diameters
-//            double score = util::remap_interval_clip(distance, 0, max, 1, 0);
-//            sum_of_boid_manifold_score_ += score;
-//        }
-//    }
+    void launchManifoldObjective(std::vector<std::thread>& threads)
+    {
+        if (EF::use_manifold_objective)
+        {
+            auto boid_func = [&](Boid* boid)
+            {
+                // hmm, the body of this wants to be something like the inner
+                // loop of recordManifoldScorePerStep(), but it wants to sum
+                // into a sub-sum of sum_of_boid_manifold_score_, then finally
+                // add the sub-sum into sum_of_boid_manifold_score_ inside a
+                // lock.
+                //
+                // Oh would it work to pass in the chunk_func instead? That is
+                // where the sub-sum should be computed, then added to the
+                // master score via a lock.
+                
+                
+                shape::Plane plane = boid->getNeighborPlane();
+                double distance = plane.pointToSurfaceDistance(boid->position());
+                double max = 6; // TODO inline constant, in diameters
+                double score = util::remap_interval_clip(distance, 0, max, 1, 0);
+                sum_of_boid_manifold_score_ += score;
+
+            };
+            
+//            void recordManifoldScorePerStep()
+//            {
+//                for (auto boid : boids())
+//                {
+//                    shape::Plane plane = boid->getNeighborPlane();
+//                    double distance = plane.pointToSurfaceDistance(boid->position());
+//                    double max = 6; // TODO inline constant, in diameters
+//                    double score = util::remap_interval_clip(distance, 0, max, 1, 0);
+//                    sum_of_boid_manifold_score_ += score;
+//                }
+//            }
+
+            
+            Flock::forAllBoidsLaunchThreads(boid_func, threads);
+        }
+        
+    }
 
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

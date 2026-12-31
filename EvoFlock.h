@@ -318,15 +318,8 @@ void runOneFlockEvolution()
     //~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~ ~~ ~
     LP::FunctionSet::reset_smallest_init_tree_xxx();
     fs.print();
-    
-    
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    // TODO 20261227 add back logging of default FP, not sure when it was lost.
-    
     FlockParameters().print();
     
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
     // Hack to optionally visualize a previously logged result. Runs flock sim,
     // with graphics, for the GA FlockParameters or GP source code written
     // inline in this function's definition.

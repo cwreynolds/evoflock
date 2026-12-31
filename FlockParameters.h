@@ -528,49 +528,6 @@ private:
                                      "NoObstacles" :
                                      "SmallSpheresInBigSphere"));
 
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    // TODO 20261227 clean-up boids_per_flock_ def.
-
-//        int boids_per_flock_ = (EF::override_boids_per_flock > 0 ?
-//                                EF::override_boids_per_flock :
-//                                (EF::visualize_previous_results_mode ?
-//
-//                                 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//                                 // TODO 20261114 smaller pop for murm in viz_prev
-//
-//                                 // For visualizing previous results.
-//                                 // (Bigger for murmurations.)
-//    //                             (EF::murmuration_mode ? 2000 : 1400) :
-//
-//                                 //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-//                                 // TODO 20261217 try running bigger playback flocks
-//
-//    //                             (EF::murmuration_mode ? 1000 : 1400) :
-//    //                             (EF::murmuration_mode ? 1000 : 2000) :
-//    //                             (EF::murmuration_mode ? 1000 : 3000) :
-//                                 (EF::murmuration_mode ?
-//                                  1000 :
-//                                  //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~
-//                                  // TODO 20261220 skip recordScoresPerStep() in
-//                                  //               visualize_previous_results_mode
-//                                  (EF::predator_mode ? 3000 : 1400)) :
-//    //                              (EF::predator_mode ? 4000 : 1400)) :
-//    //                             (EF::predator_mode ? 3500 : 1400)) :
-//                                 //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~
-//                                 //~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-//
-//                                 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//
-//                                 // Normal, for evolution runs.
-//                                 // (Bigger for murmurations.)
-//                                 //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-//                                 // TODO 20261125 new, more formal, density objective for predator_mode
-//    //                             (EF::murmuration_mode ? 1000 : 200)));
-//                                 (EF::murmuration_mode ?
-//                                  1000 :
-//                                  (EF::predator_mode ? 500 : 200))));
-//                                 //~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~
-    
     int boids_per_flock_ = (EF::override_boids_per_flock > 0 ?
                             EF::override_boids_per_flock :
                             (EF::visualize_previous_results_mode ?
@@ -588,8 +545,6 @@ private:
                               (EF::predator_mode ?
                                500 :
                                200))));
-
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
 
     int fps_ = 30;
 };

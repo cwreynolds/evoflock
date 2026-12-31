@@ -116,15 +116,6 @@ public:
         // TODO 20260608 adjust centerMaxDist() to maintain constant boid density
         initCentroidMaxDistance();
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        
-        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-        // TODO 20261224 skip think refactor -- very temp for debugging
-        
-        std::cout << std::endl << "        ";
-        debugPrint(EF::skip_think);
-        std::cout << std::endl;
-
-        //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
     }
 
     // Run boids simulation.
@@ -161,7 +152,7 @@ public:
             }
             // Draw all Boid bodies, whether sim was paused or not.
             draw().beginOneAnimatedFrame();
-            for_all_boids([&](Boid* b){ b->draw_body();});
+            forAllBoids([&](Boid* b){ b->draw_body();});
             selectedBoid()->drawAnnotationForBoidAndNeighbors();
             
             if (EF::use_centroid_objective) { draw().addAnnotationAxes({}); }
@@ -444,7 +435,7 @@ public:
                 max_curvature_ = std::max(c, max_curvature_);
                 sum_curvature_ += c;
             };
-            for_all_boids(ccs);
+            forAllBoids(ccs);
         }
     }
 
@@ -454,8 +445,8 @@ public:
     // phase which actually moves the boids. Finally statistics are collected.
     void fly_boids(double time_step)
     {
-        for_all_boids([&](Boid* b){ b->plan_next_steer();});
-        for_all_boids([&](Boid* b){ b->apply_next_steer(time_step);});
+        forAllBoids([&](Boid* b){ b->plan_next_steer();});
+        forAllBoids([&](Boid* b){ b->apply_next_steer(time_step);});
         enforceObsBoidConstraints();
         if (EF::murmuration_mode or EF::predator_mode)
         {
@@ -503,7 +494,7 @@ public:
         };
         
         // TODO 20261020 do a simple loop to avoid multi-threaded count issues?
-        //        for_all_boids(per_boid_donut_axis);
+        // for_all_boids(per_boid_donut_axis);
         for (Boid* b : boids()) { per_boid_donut_axis(b); }
         
         Vec3 donut_hole_axis = sum_of_cross_prods.normalize();
@@ -704,7 +695,7 @@ public:
     
     
     //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    // TODO 20260905 refactor Flock::recordCentroid() to use for_all_boids().
+    // TODO 20260905 refactor Flock::recordCentroid() to use forAllBoids().
     //               On second thought, a lot of this is just adding up a stat
     //               over all boids which is not thread-safe (due to overwrite)
     //               and making it thread safe will probably use up the
@@ -1113,7 +1104,7 @@ public:
     // moving Boid to the not-ExcludedFrom side of Obstacle surface.
     void enforceObsBoidConstraints()
     {
-        for_all_boids([&](Boid* b){ b->enforceObstacleConstraint(); });
+        forAllBoids([&](Boid* b){ b->enforceObstacleConstraint(); });
     }
     
     // Like enforceObsBoidConstraints() but preserves boid's speed and obstacle
@@ -1128,7 +1119,7 @@ public:
             b->setObsCollisionCount(count);
             b->setSpeed(speed);
         };
-        for_all_boids(enforce_one_boid_do_not_count);
+        forAllBoids(enforce_one_boid_do_not_count);
     }
     
     
@@ -1206,95 +1197,19 @@ public:
 
     //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
     
-//    // Apply the given function to all Boids using two parallel threads.
-//    //
-//    // (At first this spun up N(=3) new threads to run in parallel. But that
-//    //  provided almost no benefit. Probably the savings being canceled out by
-//    //  thread launching overhead. Now creates ONE thread and splits the load
-//    //  between it and this main thread. On 20240527 I tried adjusting the load
-//    //  ratio between the threads. (Used util::Timer and averaged over all calls
-//    //  in an evolution run.) I got maybe 1-2% improvement but didn't think it
-//    //  was worth the extra code complexity. Verified that two threads are
-//    //  better than one.)
-//    //
-//    // As of 20261227-28 for murmuration modeling, typically running with 500
-//    // boids per flock sim. Changed target_boids_per_thread from 200 to 100, so
-//    // generally thread_count = 5.
-//    //
-//    // TODO rename to forAllBoids()
-//    //
-//    void for_all_boids(std::function<void(Boid* b)> boid_func)
-//    {
-//        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//        // TODO 20261227 log threading in for_all_boids()
-//        util::Timer t((clock().frameCounter() == 250)? "for_all_boids()" : "");
-//        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-//        
-//        // Tuning parameter: approximate target number of boids per thread.
-//        double target_boids_per_thread = 100;
-//        double boid_count = boids().size();
-//        
-//        // Apply "boid_func" to boids between indices "first" and "last"
-//        auto chunk_func = [&](int first, int last)
-//        {
-//            int end = std::min(last, int(boids().size()));
-//            for (int i = first; i < end; i++) { boid_func(boids().at(i)); }
-//        };
-//        
-//        // Typically multithreaded, but can run single thread if needed.
-//        if (EF::enable_multithreading)
-//        {
-//            // How many threads, how many boids per thread.
-//            int thread_count = boid_count / target_boids_per_thread;
-//            int boids_per_thread = 1 + (boid_count / thread_count);
-//
-//            // Start thread_count-1 helper threads, each processing one chunk.
-//            int chunk_start_index = 0;
-//            int chunk_end_index = boids_per_thread;
-//            std::vector<std::thread> threads;
-//            for (int r = 0; r < (thread_count - 1); r++)
-//            {
-//                threads.push_back(std::thread(chunk_func,
-//                                              chunk_start_index,
-//                                              chunk_end_index));
-//                chunk_start_index = chunk_end_index;
-//                chunk_end_index += boids_per_thread;
-//            }
-//            
-//            // Compute the final chunk "here" in the original thread
-//            chunk_func(chunk_start_index, chunk_end_index);
-//
-//            // Wait for helper threads to finish, join them with this thread.
-//            for (auto& t : threads) { t.join(); }
-//        }
-//        else
-//        {
-//            chunk_func(0, boid_count);
-//        }
-//    };
 
-    // Apply the given function to all Boids using two parallel threads.
+    // Apply the given "boid_func" to all Boids in flock using parallel threads.
     //
-    // (At first this spun up N(=3) new threads to run in parallel. But that
-    //  provided almost no benefit. Probably the savings being canceled out by
-    //  thread launching overhead. Now creates ONE thread and splits the load
-    //  between it and this main thread. On 20240527 I tried adjusting the load
-    //  ratio between the threads. (Used util::Timer and averaged over all calls
-    //  in an evolution run.) I got maybe 1-2% improvement but didn't think it
-    //  was worth the extra code complexity. Verified that two threads are
-    //  better than one.)
+    // Assumes that "boid_func" is idempotent/stateless, does not depend on call
+    // order, has no side effect. To deal with those issues, see the approach
+    // taken in recordScoresPerStep(), which is currently (20261231) called
+    // newRecordScoresPerStep()
     //
-    // As of 20261227-28 for murmuration modeling, typically running with 500
-    // boids per flock sim. Changed target_boids_per_thread from 200 to 100, so
-    // generally thread_count = 5.
-    //
-    // TODO rename to forAllBoids()
-    //
-    void for_all_boids(std::function<void(Boid* b)> boid_func)
+    void forAllBoids(std::function<void(Boid* b)> boid_func)
     {
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261227 log threading in for_all_boids()
-        util::Timer t((clock().frameCounter() == 250)? "for_all_boids()" : "");
+        // TODO 20261227 log threading in forAllBoids()
+        util::Timer t((clock().frameCounter() == 250)? "forAllBoids()" : "");
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         
         double boid_count = boids().size();
@@ -1319,105 +1234,33 @@ public:
             chunk_func(0, boid_count);
         }
     };
-    
-    
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    // TODO 20261229 Split forAllBoidsLaunchThreads() into two versions:
-    //     One takes a boid_func (like yesrerday's like older for_all_boids()
-    //     The new one takes a chunk_func.
-    //     Implement the boid_func one using the chunk_func
-    
-//    void forAllBoidsLaunchThreads(std::function<void(Boid* b)> boid_func,
-//                                  std::vector<std::thread>& threads)
-//    {
-//        // Tuning parameter: approximate target number of boids per thread.
-//        double target_boids_per_thread = 100;
-//        double boid_count = boids().size();
-//        
-//        // Apply "boid_func" to boids between indices "first" and "last"
-//        auto chunk_func = [&](int first, int last)
-//        {
-//            int end = std::min(last, int(boids().size()));
-//            for (int i = first; i < end; i++) { boid_func(boids().at(i)); }
-//        };
-//
-//
-//        // How many threads, how many boids per thread.
-//        int thread_count = boid_count / target_boids_per_thread;
-//        int boids_per_thread = 1 + (boid_count / thread_count);
-//        
-//        // Start thread_count-1 helper threads, each processing one chunk.
-//        int chunk_start_index = 0;
-//        int chunk_end_index = boids_per_thread;
-//        for (int r = 0; r < (thread_count - 1); r++)
-//        {
-//            threads.push_back(std::thread(chunk_func,
-//                                          chunk_start_index,
-//                                          chunk_end_index));
-//            chunk_start_index = chunk_end_index;
-//            chunk_end_index += boids_per_thread;
-//        }
-//        
-//        // Compute the final chunk "here" in the original thread
-//        chunk_func(chunk_start_index, chunk_end_index);
-//    }
 
-    
-    // maybe do typedef for boid_func and chunk_func?
-    
-    
+    // For use inside forAllBoids() and newRecordScoresPerStep(). One takes a
+    // boid_func and uses it to construct a chunk_func, which the other one uses
+    // to launch multiple threads (collected in Vector of std::threads) to apply
+    // the boid_func in parallel threads.
+    // Maybe add typedef for boid_func and chunk_func?
     void forAllBoidsLaunchThreads(std::function<void(Boid* b)> boid_func,
                                   std::vector<std::thread>& threads)
     {
-//        // Tuning parameter: approximate target number of boids per thread.
-//        double target_boids_per_thread = 100;
-//        double boid_count = boids().size();
-        
         // Apply "boid_func" to boids between indices "first" and "last"
         auto chunk_func = [&](int first, int last)
         {
             int end = std::min(last, int(boids().size()));
             for (int i = first; i < end; i++) { boid_func(boids().at(i)); }
         };
-        
-        
-//        // How many threads, how many boids per thread.
-//        int thread_count = boid_count / target_boids_per_thread;
-//        int boids_per_thread = 1 + (boid_count / thread_count);
-//        
-//        // Start thread_count-1 helper threads, each processing one chunk.
-//        int chunk_start_index = 0;
-//        int chunk_end_index = boids_per_thread;
-//        for (int r = 0; r < (thread_count - 1); r++)
-//        {
-//            threads.push_back(std::thread(chunk_func,
-//                                          chunk_start_index,
-//                                          chunk_end_index));
-//            chunk_start_index = chunk_end_index;
-//            chunk_end_index += boids_per_thread;
-//        }
-//        
-//        // Compute the final chunk "here" in the original thread
-//        chunk_func(chunk_start_index, chunk_end_index);
-        
         forAllBoidsLaunchThreads(chunk_func, threads);
-        
     }
 
+    // Like the overload for boid_func (above), this one takes a customized
+    // chunk_func to allow for thread-safe bookkeeping, such as maintaining a
+    // summation over whole flock, using mutex to avoid collisions on the sum.
     void forAllBoidsLaunchThreads(std::function<void(int, int)> chunk_func,
                                   std::vector<std::thread>& threads)
     {
         // Tuning parameter: approximate target number of boids per thread.
         double target_boids_per_thread = 100;
         double boid_count = boids().size();
-        
-//        // Apply "boid_func" to boids between indices "first" and "last"
-//        auto chunk_func = [&](int first, int last)
-//        {
-//            int end = std::min(last, int(boids().size()));
-//            for (int i = first; i < end; i++) { boid_func(boids().at(i)); }
-//        };
-        
         
         // How many threads, how many boids per thread.
         int thread_count = boid_count / target_boids_per_thread;
@@ -1636,7 +1479,7 @@ public:
     // currently selected for this flock.
     void setObstaclesOnAllBoids()
     {
-        for_all_boids([&](Boid* b){ b->set_flock_obstacles(&obstacles()); });
+        forAllBoids([&](Boid* b){ b->set_flock_obstacles(&obstacles()); });
     }
 
 private:
@@ -1691,321 +1534,51 @@ public:
     
     
     
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    // TODO 20261228 prototype WIP on "Scoring" class
-    
-    // This is all experimental WIP. If kept perhaps it would go into its own file
-    // since various scoring code has significantly bloated the Flock.h file.
-    
-    // But as I started to prototype this, I ran into circular dependency issues.
-    // Maybe I would build it inside Flock and then think about splitting it out.
-    
-    
-    // HMM maybe I can break out the section in for_all_boids() between:
-    
-    //        if (EF::enable_multithreading)
-    //        {
-    //            [[...]]
+    // An old-style C macro used as a "template" to encapsulate the operation of
+    // launching multiple threads, from inside recordScoresPerStep() to compute
+    // one of the multiple objective used to drive optimization. Parameters:
     //
-    //            // Wait for helper threads to finish, join them with this thread.
-    //            for (auto& t : threads) { t.join(); }
-    //        }
-    
-    // then use that as a utility below?
-    
-//    class Scoring
-//    {
-//    public:
-//        Scoring() {}
-//        
-//        // Record all relevant data for one simulation step. Each of the
-//        // multiple objectives are computed in one or more parallel threads.
-//        // Scoring for the step finishes when all threads over all active
-//        // objectives have completed and joined back into the main thread.
-//        void recordScoresPerStep(BoidPtrList& boids)
-//        {
-//            if (not EF::visualize_previous_results_mode)
-//            {
-//                // Tuning parameter: approximate target number of boids per thread.
-//                double boid_count = boids.size();
-//                std::vector<std::thread> threads;
-//                
-//                // ...
-//                
-//            }
-//        };
-//        
-//        void launchManifoldObjective(BoidPtrList& boids)
-//        {
-//            if (EF::use_manifold_objective)
-//            {
-//                
-//                Flock::forAllBoidsLaunchThreads()
-//                
-//            }
-//            
-//        }
-//        
-//    private:
-//        double target_boids_per_thread = 100;
-//        std::vector<std::thread> threads;
-//    };
-  
-    
-//    // New version of recordScoresPerStep() running many threads.
-//    
-//    void newRecordScoresPerStep()
-//    {
-//        if (not EF::visualize_previous_results_mode)
-//        {
-//            std::vector<std::thread> threads;
-//            
-//            // ...
-//            
-//            launchManifoldObjective(threads);
-//            
-//            
-//            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//            // TODO 20261230 closing in on a workable launchManifoldObjective()
-//
-//            // Wait for helper threads to finish, join them with this thread.
-//            for (auto& t : threads) { t.join(); }
-//
-//            //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-//        }
-//    };
-
-//        void launchManifoldObjective(std::vector<std::thread>& threads)
-//        {
-//            if (EF::use_manifold_objective)
-//            {
-//                auto boid_func = [&](Boid* boid)
-//                {
-//                    // hmm, the body of this wants to be something like the inner
-//                    // loop of recordManifoldScorePerStep(), but it wants to sum
-//                    // into a sub-sum of sum_of_boid_manifold_score_, then finally
-//                    // add the sub-sum into sum_of_boid_manifold_score_ inside a
-//                    // lock.
-//                    //
-//                    // Oh would it work to pass in the chunk_func instead? That is
-//                    // where the sub-sum should be computed, then added to the
-//                    // master score via a lock.
-//
-//
-//                    shape::Plane plane = boid->getNeighborPlane();
-//                    double distance = plane.pointToSurfaceDistance(boid->position());
-//                    double max = 6; // TODO inline constant, in diameters
-//                    double score = util::remap_interval_clip(distance, 0, max, 1, 0);
-//                    sum_of_boid_manifold_score_ += score;
-//
-//                };
-//
-//    //            void recordManifoldScorePerStep()
-//    //            {
-//    //                for (auto boid : boids())
-//    //                {
-//    //                    shape::Plane plane = boid->getNeighborPlane();
-//    //                    double distance = plane.pointToSurfaceDistance(boid->position());
-//    //                    double max = 6; // TODO inline constant, in diameters
-//    //                    double score = util::remap_interval_clip(distance, 0, max, 1, 0);
-//    //                    sum_of_boid_manifold_score_ += score;
-//    //                }
-//    //            }
-//
-//
-//                Flock::forAllBoidsLaunchThreads(boid_func, threads);
-//            }
-//
-//        }
-
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-    // TODO 20261230 closing in on a workable launchManifoldObjective()
-    
-//        void launchManifoldObjective(std::vector<std::thread>& threads)
-//        {
-//            if (EF::use_manifold_objective)
-//            {
-//    //            auto boid_func = [&](Boid* boid)
-//    //            {
-//    //                // hmm, the body of this wants to be something like the inner
-//    //                // loop of recordManifoldScorePerStep(), but it wants to sum
-//    //                // into a sub-sum of sum_of_boid_manifold_score_, then finally
-//    //                // add the sub-sum into sum_of_boid_manifold_score_ inside a
-//    //                // lock.
-//    //                //
-//    //                // Oh would it work to pass in the chunk_func instead? That is
-//    //                // where the sub-sum should be computed, then added to the
-//    //                // master score via a lock.
-//    //
-//    //
-//    //                shape::Plane plane = boid->getNeighborPlane();
-//    //                double distance = plane.pointToSurfaceDistance(boid->position());
-//    //                double max = 6; // TODO inline constant, in diameters
-//    //                double score = util::remap_interval_clip(distance, 0, max, 1, 0);
-//    //                sum_of_boid_manifold_score_ += score;
-//    //
-//    //            };
-//
-//                std::mutex manifold_score_lock;
-//
-//                // Apply "boid_func" to boids between indices "first" and "last"
-//                auto chunk_func = [&](int first, int last)
-//                {
-//                    double chunk_sum = 0;
-//                    int end = std::min(last, int(boids().size()));
-//                    for (int i = first; i < end; i++)
-//                    {
-//                        Boid* boid = boids().at(i);
-//
-//
-//                        shape::Plane plane = boid->getNeighborPlane();
-//                        double distance = plane.pointToSurfaceDistance(boid->position());
-//                        double max = 6; // TODO inline constant, in diameters
-//                        double score = util::remap_interval_clip(distance, 0, max, 1, 0);
-//
-//                        chunk_sum += score;
-//
-//                    }
-//                    // Add chunk_sum into shared sum_of_boid_manifold_score_ in a
-//                    // thread-safe context protected by mutex.
-//                    {
-//                        std::lock_guard<std::mutex> msl(manifold_score_lock);
-//                        sum_of_boid_manifold_score_ += chunk_sum;
-//                    }
-//                };
-//
-//
-//
-//
-//    //            void recordManifoldScorePerStep()
-//    //            {
-//    //                for (auto boid : boids())
-//    //                {
-//    //                    shape::Plane plane = boid->getNeighborPlane();
-//    //                    double distance = plane.pointToSurfaceDistance(boid->position());
-//    //                    double max = 6; // TODO inline constant, in diameters
-//    //                    double score = util::remap_interval_clip(distance, 0, max, 1, 0);
-//    //                    sum_of_boid_manifold_score_ += score;
-//    //                }
-//    //            }
-//
-//
-//                forAllBoidsLaunchThreads(chunk_func, threads);
-//            }
-//
-//        }
-
-    
-//    //private:
-//    //    // TODO relocate these to be with other private members.
-//    //    static inline std::mutex manifold_score_lock;
-//    //public:
-//
-//        ////////////////////////////////////////////////////////////////////////////
-//        // OH!!! maybe unrelated to the mutex.
-//        // when I comment out the std::lock_guard it gets the same crash
-//        ////////////////////////////////////////////////////////////////////////////
-//
-//
-//        void launchManifoldObjective(std::vector<std::thread>& threads)
-//        {
-//            if (EF::use_manifold_objective)
-//            {
-//    //            std::mutex manifold_score_lock;
-//                static std::mutex manifold_score_lock;
-//
-//                // Apply "boid_func" to boids between indices "first" and "last"
-//                auto chunk_func = [&](int first, int last)
-//                {
-//                    double chunk_sum = 0;
-//                    int end = std::min(last, int(boids().size()));
-//                    for (int i = first; i < end; i++)
-//                    {
-//                        chunk_sum += manifoldScorePerBoidStep(boids().at(i));
-//                    }
-//                    // Add chunk_sum into shared sum_of_boid_manifold_score_ in a
-//                    // thread-safe context protected by mutex.
-//                    {
-//    //                    const std::lock_guard<std::mutex> msl(manifold_score_lock);
-//                        const std::lock_guard msl(manifold_score_lock);
-//                        sum_of_boid_manifold_score_ += chunk_sum;
-//                    }
-//                };
-//
-//                forAllBoidsLaunchThreads(chunk_func, threads);
-//            }
-//
-//        }
-    
-    // Consider making this into an old-fashioned macro parameterized by:
-    //     manifoldScorePerBoidStep()
-    //     sum_of_boid_manifold_score_
-    
-    void launchManifoldObjective(std::vector<std::thread>& threads)
-    {
-        if (EF::use_manifold_objective)
-        {
-            // Apply manifoldScorePerBoidStep() between "first" and "last"
-            auto chunk_func = [&](int first, int last)
-            {
-                static std::mutex score_lock;
-                double chunk_sum = 0;
-                int end = std::min(last, int(boids().size()));
-                for (int i = first; i < end; i++)
-                {
-                    chunk_sum += manifoldScorePerBoidStep(boids().at(i));
-                }
-                // Add chunk_sum into shared sum_of_boid_manifold_score_ in a
-                // thread-safe context protected by mutex.
-                std::lock_guard msl(score_lock);
-                sum_of_boid_manifold_score_ += chunk_sum;
-            };
-            forAllBoidsLaunchThreads(chunk_func, threads);
-        }
+    //     (1) a function (name) to map a Boid pointer to a per-boid-step score.
+    //     (2) a per-flock accumulator (type double) summed over all boids in a
+    //         thread-safe manner,
+    //
+    #define launchThreadsForObjective(score_per_boid_step_func, sum_of_scores) \
+    {                                                                          \
+        if (EF::use_manifold_objective)                                        \
+        {                                                                      \
+            auto chunk_func = [&](int first, int last)                         \
+            {                                                                  \
+                static std::mutex score_lock;                                  \
+                double chunk_sum = 0;                                          \
+                int end = std::min(last, int(boids().size()));                 \
+                for (int i = first; i < end; i++)                              \
+                {                                                              \
+                    chunk_sum += score_per_boid_step_func(boids().at(i));      \
+                }                                                              \
+                std::lock_guard msl(score_lock);                               \
+                sum_of_scores += chunk_sum;                                    \
+            };                                                                 \
+            forAllBoidsLaunchThreads(chunk_func, threads);                     \
+        }                                                                      \
     }
-    
-#define launchThreadsForObjective(score_per_boid_step_func, sum_of_scores)  \
-{                                                                           \
-    if (EF::use_manifold_objective)                                         \
-    {                                                                       \
-        auto chunk_func = [&](int first, int last)                          \
-        {                                                                   \
-            static std::mutex score_lock;                                   \
-            double chunk_sum = 0;                                           \
-            int end = std::min(last, int(boids().size()));                  \
-            for (int i = first; i < end; i++)                               \
-            {                                                               \
-                chunk_sum += score_per_boid_step_func(boids().at(i));       \
-            }                                                               \
-            std::lock_guard msl(score_lock);                                \
-            sum_of_scores += chunk_sum;                                     \
-        };                                                                  \
-        forAllBoidsLaunchThreads(chunk_func, threads);                      \
-    }                                                                       \
-}
 
     // New version of recordScoresPerStep() running many threads.
-    
     void newRecordScoresPerStep()
     {
         if (not EF::visualize_previous_results_mode)
         {
             std::vector<std::thread> threads;
             //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
-
-//            launchManifoldObjective(threads);
+            // TODO 20261230 add in launchThreadsForObjective for each objective.
 
             launchThreadsForObjective(manifoldScorePerBoidStep,
                                       sum_of_boid_manifold_score_);
-            
+  
             //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
             // Wait for helper threads to finish, join them with this thread.
             for (auto& t : threads) { t.join(); }
         }
     };
 
-    //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-
-    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 };

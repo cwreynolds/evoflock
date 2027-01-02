@@ -217,7 +217,7 @@ void runOneFlockEvolution()
         use_separate_objective  = true;
         use_speed_objective     = true;
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261218 try again to limit average path curaature.
+        // TODO 20261218 try again to limit average path curvature.
 //        use_curvature_objective = false;
         use_curvature_objective = true;
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -227,7 +227,11 @@ void runOneFlockEvolution()
         use_density_objective   = true;
         use_isolation_objective = true;
         use_local_centroid_objective = true;
-        use_anti_donut_objective = true;
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261231 benchmark without "anti-donut" with recordScoresPerStep()
+//        use_anti_donut_objective = true;
+        use_anti_donut_objective = false;
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         use_manifold_objective   = true;
     }
     else
@@ -1497,17 +1501,26 @@ void visualizePreviouslyLoggedFlockParameters(const LP::FunctionSet& fs)
         //                     0.949979, 11.046, 0.647316, 0.738416, 40.315,
         //                     5.37792, 2.33914, 0.494435, 0.502442});
         
-        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        // TODO 20261224_ga_pred_fixed_skip_think with bigger flock
-        
         // Saved best FP values from run 20261224_ga_pred_fixed_skip_think
         // ()
-        FlockParameters fp({87.7838, 82.7805, 70.9314, 55.4687, 51.3789,
-                            3.04331, 35.7145, 2.60955, 34.6236, 69.8521,
-                            -0.325372, -0.825628, 0.489474, 11.499, 8.90623,
-                            11.4669, 1.99328, 59.7878, 0.910553, 0.217082,
-                            0.904975, 10.2604, -0.647465, 0.182473, 44.2328,
-                            8.33727, 3.07488, 0.00261312, 0.541186});
+        // FlockParameters fp({87.7838, 82.7805, 70.9314, 55.4687, 51.3789,
+        //                     3.04331, 35.7145, 2.60955, 34.6236, 69.8521,
+        //                     -0.325372, -0.825628, 0.489474, 11.499, 8.90623,
+        //                     11.4669, 1.99328, 59.7878, 0.910553, 0.217082,
+        //                     0.904975, 10.2604, -0.647465, 0.182473, 44.2328,
+        //                     8.33727, 3.07488, 0.00261312, 0.541186});
+        
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        // TODO 20261231_ga_pred_baseline_threads with bigger flock
+        
+        // Saved best FP values from run 20261231_ga_pred_baseline_threads
+        // (Motion looks good, not donut-y, but I think it is too dense.)
+        FlockParameters fp({39.8251, 98.5449, 65.0897, 57.3703, 58.8596,
+                            34.098, 96.4423, 2.86755, 29.6583, 4.70875,
+                            -0.753685, -0.721818, 0.560128, 24.1652, 0.900369,
+                            16.2242, 1.87561, 33.5203, 0.791095, 0.542034,
+                            0.0303686, 16.0847, -0.559107, 0.977319, 66.8883,
+                            9.65667, 3.78503, 0.243333, 0.398398});
         
         // TODO visualize_previous_results_mode
         //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

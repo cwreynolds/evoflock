@@ -455,10 +455,11 @@ public:
         }
         
         //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
-        // TODO 20261230 closing in on a workable launchManifoldObjective()
+        // TODO 20261231 temp change back to old multi-threading regime
 
 //        recordScoresPerStep();
-        newRecordScoresPerStep();
+//        newRecordScoresPerStep();
+        recordScoresPerStep();
         
         //~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~~ ~~
     }
@@ -480,6 +481,9 @@ public:
             if (EF::use_manifold_objective)  { recordManifoldScorePerStep();   }
         }
     }
+    
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    // TODO 20261231 replacing recordXxxScorePerStep for new multithreading.
     
     void recordAntiDonutScorePerStep() { xxxTrackDonutHoleAxisChanges(); }
 
@@ -516,6 +520,45 @@ public:
         }
     }
 
+    double antiDonutScorePerBoidStep(Boid* boid)
+    {
+        Vec3 sum_of_cross_prods;
+        auto per_boid_donut_axis = [&](Boid* b)
+        {
+            auto nn = b->nearestNeighbor();
+            Vec3 cross_neighbor = Vec3::cross(b->forward(), nn.forward());
+            sum_of_cross_prods += cross_neighbor;
+        };
+        
+        // TODO 20261020 do a simple loop to avoid multi-threaded count issues?
+        // for_all_boids(per_boid_donut_axis);
+        for (Boid* b : boids()) { per_boid_donut_axis(b); }
+        
+        Vec3 donut_hole_axis = sum_of_cross_prods.normalize();
+        double delta_axis_angle = Vec3::angle_between(donut_hole_axis,
+                                                      previous_donut_hole_axis_);
+        previous_donut_hole_axis_ = donut_hole_axis;
+        double jiggle_threshold = 0.10;  // in radians
+        bool enough_jiggle = delta_axis_angle > jiggle_threshold;
+        if (enough_jiggle) { total_anti_donut_good_steps_++; }
+        
+        // TODO 20261020  bring back annotation
+        if (show_annotation_for_anti_donut_hole_)
+        {
+            Vec3 ep = sum_of_cross_prods.normalize() * 50;
+            Color color = enough_jiggle ? Color::green() : Color::red();
+            Vec3 coc = centroidOfCentroids();
+            draw().addAnnotationLine(coc, coc + ep, color, 0.2);
+            draw().addAnnotationLine(coc, coc - ep, color, 0.2);
+        }
+        
+        
+        double score = 0;
+        return score;
+    }
+    
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    
     bool show_annotation_for_anti_donut_hole_ = true;
     double total_anti_donut_good_steps_ = 0;
 
@@ -787,7 +830,14 @@ public:
         double density = flock_density_.density();
         if (EF::predator_mode)
         {
-            double max_density = 0.0050;
+            //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
+            // TODO 20270101 after weeks of tweaking, now it looks too dense.
+            
+//            double max_density = 0.0050;
+            double max_density = 0.00250;
+
+            //~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~  ~~
+            
             //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             // TODO 20261217 running playback with 3000 bpf, it seems too dense.
 //            double min_density = 0.0007;
@@ -1534,17 +1584,48 @@ public:
     
     
     
+//    // An old-style C macro used as a "template" to encapsulate the operation of
+//    // launching multiple threads, from inside recordScoresPerStep() to compute
+//    // one of the multiple objective used to drive optimization. Parameters:
+//    //
+//    //     (1) a function (name) to map a Boid pointer to a per-boid-step score.
+//    //     (2) a per-flock accumulator (type double) summed over all boids in a
+//    //         thread-safe manner,
+//    //
+//    #define launchThreadsForObjective(score_per_boid_step_func, sum_of_scores) \
+//    {                                                                          \
+//        if (EF::use_manifold_objective)                                        \
+//        {                                                                      \
+//            auto chunk_func = [&](int first, int last)                         \
+//            {                                                                  \
+//                static std::mutex score_lock;                                  \
+//                double chunk_sum = 0;                                          \
+//                int end = std::min(last, int(boids().size()));                 \
+//                for (int i = first; i < end; i++)                              \
+//                {                                                              \
+//                    chunk_sum += score_per_boid_step_func(boids().at(i));      \
+//                }                                                              \
+//                std::lock_guard msl(score_lock);                               \
+//                sum_of_scores += chunk_sum;                                    \
+//            };                                                                 \
+//            forAllBoidsLaunchThreads(chunk_func, threads);                     \
+//        }                                                                      \
+//    }
+
     // An old-style C macro used as a "template" to encapsulate the operation of
     // launching multiple threads, from inside recordScoresPerStep() to compute
     // one of the multiple objective used to drive optimization. Parameters:
     //
-    //     (1) a function (name) to map a Boid pointer to a per-boid-step score.
-    //     (2) a per-flock accumulator (type double) summed over all boids in a
+    //     (1) a bool variable (name) for global mode selection
+    //     (2) a function (name) to map a Boid pointer to a per-boid-step score.
+    //     (3) a per-flock accumulator (type double) summed over all boids in a
     //         thread-safe manner,
     //
-    #define launchThreadsForObjective(score_per_boid_step_func, sum_of_scores) \
+    #define launchThreadsForObjective(mode_enabled,                            \
+                                      score_per_boid_step_func,                \
+                                      sum_of_scores)                           \
     {                                                                          \
-        if (EF::use_manifold_objective)                                        \
+        if (mode_enabled)                                                      \
         {                                                                      \
             auto chunk_func = [&](int first, int last)                         \
             {                                                                  \
@@ -1570,10 +1651,29 @@ public:
             std::vector<std::thread> threads;
             //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
             // TODO 20261230 add in launchThreadsForObjective for each objective.
+            // TODO 20261231 replacing recordXxxScorePerStep for new multithreading.
 
-            launchThreadsForObjective(manifoldScorePerBoidStep,
+            
+//        if (EF::use_separate_objective ) { recordSeparationScorePerStep(); }
+//        if (EF::use_speed_objective    ) { recordSpeedScorePerStep();      }
+//        if (EF::use_curvature_objective) { collectCurvatureStats();        }
+//        if (EF::use_alignment_objective) { recordAlignmentScorePerStep();  }
+//        if (EF::use_cluster_objective  ) { recordClusterScorePerStep();    }
+//        if (EF::use_centroid_objective ) { recordCentroid();               }
+//        if (EF::use_density_objective  ) { recordPerStepDensityScore();    }
+//        if (EF::use_isolation_objective) { recordIsolationScorePerStep();  }
+//        if (EF::use_local_centroid_objective){recordLocalCentroidScorePerStep();}
+
+//          if (EF::use_anti_donut_objective){ recordAntiDonutScorePerStep();  }
+            launchThreadsForObjective(EF::use_anti_donut_objective,
+                                      antiDonutScorePerBoidStep,
+                                      total_anti_donut_good_steps_);
+
+//          if (EF::use_manifold_objective)  { recordManifoldScorePerStep();   }
+            launchThreadsForObjective(EF::use_manifold_objective,
+                                      manifoldScorePerBoidStep,
                                       sum_of_boid_manifold_score_);
-  
+
             //~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~
             // Wait for helper threads to finish, join them with this thread.
             for (auto& t : threads) { t.join(); }
